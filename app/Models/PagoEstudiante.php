@@ -23,12 +23,14 @@ class PagoEstudiante extends Model
         'fecha_pagada',
         'estado',
         'numero_recibo',
+        'factura',
     ];
 
     protected $casts = [
         'fecha_programada' => 'date',
         'fecha_pagada' => 'date',
-        'monto_pagar' => 'decimal:2'
+        'monto_pagar' => 'decimal:2',
+        'factura' => 'boolean',
     ];
 
     public function cursoEstudiante()
@@ -56,5 +58,11 @@ class PagoEstudiante extends Model
     public function original()
     {
         return $this->belongsTo(PagoEstudiante::class, 'id_pago_original', 'id_pagos_estudiante');
+    }
+
+    public function facturas()
+    {
+        return $this->hasMany(FacturaPagoEstudiante::class, 'id_pagos_estudiante', 'id_pagos_estudiante')
+            ->orderByDesc('id_factura_pago');
     }
 }

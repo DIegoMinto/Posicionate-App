@@ -24,6 +24,9 @@ use App\Support\StudentExportColumns;
 use Cloudinary\Cloudinary;
 use Illuminate\Support\Facades\Http;
 use setasign\Fpdi\Fpdi;
+use App\Models\FacturaPagoEstudiante;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 
 class InscripcionController extends Controller
@@ -618,7 +621,8 @@ class InscripcionController extends Controller
             ->where('id_curso', $id_curso)
             ->firstOrFail();
 
-        $pagos = PagoEstudiante::where('id_curso_estudiante', $inscripcion->id)
+        $pagos = PagoEstudiante::with('facturas')
+            ->where('id_curso_estudiante', $inscripcion->id)
             ->orderBy('id_pagos_estudiante')
             ->get();
 
@@ -869,6 +873,7 @@ class InscripcionController extends Controller
         $request->validate([
             'password_contabilidad' => 'required|string',
             'fecha_pagada' => 'nullable|date',
+            'factura' => 'nullable|boolean',
         ]);
 
         $configuracionArea = \App\Models\ContrasenaArea::whereHas('area', function ($query) {
@@ -899,7 +904,9 @@ class InscripcionController extends Controller
             ? $request->fecha_pagada
             : ($pago->fecha_pagada ?? Carbon::now()->toDateString());
 
-        \DB::transaction(function () use ($pago, $fechaPagada) {
+        $emiteFactura = $request->boolean('factura', (bool) $pago->factura);
+
+        \DB::transaction(function () use ($pago, $fechaPagada, $emiteFactura) {
 
             $pagoBloqueado = PagoEstudiante::where('id_pagos_estudiante', $pago->id_pagos_estudiante)
                 ->lockForUpdate()
@@ -907,6 +914,7 @@ class InscripcionController extends Controller
 
             $pagoBloqueado->estado = 'pagado';
             $pagoBloqueado->fecha_pagada = $fechaPagada;
+            $pagoBloqueado->factura = $emiteFactura;
 
             if (!$pagoBloqueado->numero_recibo) {
                 $pagoBloqueado->numero_recibo = PagoEstudiante::generarNumeroRecibo();
@@ -916,6 +924,19 @@ class InscripcionController extends Controller
         });
 
         return redirect()->back()->with('success', 'El pago ha sido validado y completado con éxito por el área de Contabilidad.');
+    }
+
+    public function actualizarFactura(Request $request, $id)
+    {
+        $request->validate([
+            'factura' => 'required|boolean',
+        ]);
+
+        $pago = PagoEstudiante::findOrFail($id);
+        $pago->factura = $request->boolean('factura');
+        $pago->save();
+
+        return redirect()->back()->with('success', 'Estado de factura actualizado.');
     }
 
     private function montoEnLetras($numero)
@@ -1399,5 +1420,133 @@ class InscripcionController extends Controller
         }
 
         return redirect()->away($registro->pdf_url);
+    }
+
+    private function subirPdfCloudinary(UploadedFile $archivo): array
+    {
+        $cloudName = config('services.cloudinary.cloud_name') ?? env('CLOUDINARY_CLOUD_NAME');
+        $apiKey = config('services.cloudinary.api_key') ?? env('CLOUDINARY_API_KEY');
+        $apiSecret = config('services.cloudinary.api_secret') ?? env('CLOUDINARY_API_SECRET');
+        $folder = trim((string) (env('CLOUDINARY_UPLOAD_FOLDER', 'facturas_pagos')), '/');
+
+        $timestamp = time();
+        $publicIdBase = pathinfo($archivo->getClientOriginalName(), PATHINFO_FILENAME);
+        $publicId = Str::slug($publicIdBase) . '_' . Str::lower(Str::random(8));
+
+        $paramsToSign = [
+            'folder' => $folder,
+            'public_id' => $publicId,
+            'timestamp' => $timestamp,
+        ];
+
+        ksort($paramsToSign);
+        $signatureString = collect($paramsToSign)
+            ->map(fn($v, $k) => "{$k}={$v}")
+            ->implode('&') . $apiSecret;
+
+        $signature = sha1($signatureString);
+
+        $response = Http::attach(
+            'file',
+            fopen($archivo->getRealPath(), 'r'),
+            $archivo->getClientOriginalName()
+        )->post("https://api.cloudinary.com/v1_1/{$cloudName}/upload", [
+                    'api_key' => $apiKey,
+                    'timestamp' => $timestamp,
+                    'signature' => $signature,
+                    'folder' => $folder,
+                    'public_id' => $publicId,
+                ]);
+
+        if (!$response->successful()) {
+            throw new \RuntimeException('Error al subir PDF a Cloudinary: ' . $response->body());
+        }
+
+        $data = $response->json();
+
+        return [
+            'url_pdf' => $data['secure_url'],
+            'public_id' => $data['public_id'],
+        ];
+    }
+
+    public function subirFacturasPago(Request $request, $id)
+    {
+        $request->validate([
+            'facturas' => 'required|array|min:1',
+            'facturas.*' => 'required|file|mimes:pdf|max:10240', // máx 10 MB por PDF
+        ], [
+            'facturas.required' => 'Debes seleccionar al menos un archivo PDF.',
+            'facturas.*.mimes' => 'Todos los archivos deben ser formato PDF.',
+            'facturas.*.max' => 'Cada PDF no debe superar los 10 MB.',
+        ]);
+
+        $pago = PagoEstudiante::findOrFail($id);
+
+        try {
+            $subidas = [];
+
+            foreach ($request->file('facturas') as $archivo) {
+                $cloud = $this->subirPdfCloudinary($archivo);
+                $subidas[] = [
+                    'nombre_original' => $archivo->getClientOriginalName(),
+                    'url_pdf' => $cloud['url_pdf'],
+                    'public_id' => $cloud['public_id'],
+                ];
+            }
+
+            DB::transaction(function () use ($pago, $subidas) {
+                foreach ($subidas as $item) {
+                    FacturaPagoEstudiante::create([
+                        'id_pagos_estudiante' => $pago->id_pagos_estudiante,
+                        'nombre_original' => $item['nombre_original'],
+                        'url_pdf' => $item['url_pdf'],
+                        'public_id' => $item['public_id'],
+                    ]);
+                }
+
+                if (!$pago->factura) {
+                    $pago->factura = true;
+                    $pago->save();
+                }
+            });
+
+            return redirect()->back()->with('success', 'Factura(s) PDF subida(s) correctamente a Cloudinary.');
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'No se pudo subir el PDF: ' . $e->getMessage());
+        }
+    }
+
+    public function eliminarFacturaPago($idFactura)
+    {
+        $factura = FacturaPagoEstudiante::findOrFail($idFactura);
+        $idPago = $factura->id_pagos_estudiante;
+
+        $cloudName = config('services.cloudinary.cloud_name') ?? env('CLOUDINARY_CLOUD_NAME');
+        $apiKey = config('services.cloudinary.api_key') ?? env('CLOUDINARY_API_KEY');
+        $apiSecret = config('services.cloudinary.api_secret') ?? env('CLOUDINARY_API_SECRET');
+
+        if ($cloudName && $apiKey && $apiSecret && $factura->public_id) {
+            $timestamp = time();
+            $toSign = "public_id={$factura->public_id}&timestamp={$timestamp}{$apiSecret}";
+            $signature = sha1($toSign);
+
+            Http::asForm()->post("https://api.cloudinary.com/v1_1/{$cloudName}/raw/destroy", [
+                'api_key' => $apiKey,
+                'timestamp' => $timestamp,
+                'signature' => $signature,
+                'public_id' => $factura->public_id,
+                'resource_type' => 'raw',
+            ]);
+        }
+
+        $factura->delete();
+
+        $restantes = FacturaPagoEstudiante::where('id_pagos_estudiante', $idPago)->count();
+        if ($restantes === 0) {
+            PagoEstudiante::where('id_pagos_estudiante', $idPago)->update(['factura' => false]);
+        }
+
+        return redirect()->back()->with('success', 'Factura PDF eliminada.');
     }
 }

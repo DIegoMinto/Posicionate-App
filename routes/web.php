@@ -293,7 +293,8 @@ Route::middleware(['auth', 'vigente'])->group(function () {
         Route::put('/pagos/{id}', [InscripcionController::class, 'updatePago'])->name('pagos.update');
         Route::post('/pagos/{id}/validar', [InscripcionController::class, 'validarPago'])->name('pagos.validar');
         Route::put('/pagos/{id}/fecha', [InscripcionController::class, 'cambiarFechaPago'])->name('pagos.fecha');
-
+        Route::post('/pagos/{id}/facturas', [InscripcionController::class, 'subirFacturasPago'])->name('pagos.facturas.store');
+        Route::delete('/pagos/facturas/{idFactura}', [InscripcionController::class, 'eliminarFacturaPago'])->name('pagos.facturas.destroy');
         // RUTAS DE ABANDONOS
 
         Route::get('/estudiantes/{id_estudiante}/retiro-abandono', [InscripcionController::class, 'formularioRetiroAbandono'])->name('students.retiro-abandono.form');
