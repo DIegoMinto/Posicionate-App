@@ -12,8 +12,11 @@
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-dancing: "Dancing Script", cursive;
 
+    /*--color-brand-green: rgb(7, 46, 44);
+    --color-brand-gold: rgb(204, 180, 99);*/
     --color-brand-green: rgb(7, 46, 44);
-    --color-brand-gold: rgb(204, 180, 99);
+    --color-brand-gold: rgb(163, 39, 39);
+
 }
 @layer components {
     .form-input-pill {
