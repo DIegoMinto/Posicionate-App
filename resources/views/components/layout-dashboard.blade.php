@@ -30,8 +30,59 @@
         toggle() { this.sidebarOpen = !this.sidebarOpen; localStorage.setItem('sidebar', this.sidebarOpen); }
     }" class="flex h-screen bg-white font-sans overflow-hidden">
 
-    <aside :class="sidebarOpen ? 'w-64' : 'w-16'"
-        class="bg-brand-green flex flex-col border-r-4 border-brand-gold h-full flex-shrink-0 z-20 transition-all duration-300 overflow-hidden">
+    {{-- Decoración navideña intensa: capa visual, sin alterar la lógica del sistema --}}
+    <div class="pos-navidad-overlay" aria-hidden="true">
+        <div class="pos-navidad-luces">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="pos-navidad-guirnalda-lateral">
+            <span>✦</span><span>❄</span><span>✦</span><span>❄</span><span>✦</span></div>
+        <div class="pos-navidad-esquina pos-navidad-esquina-izq">✦</div>
+        <div class="pos-navidad-esquina pos-navidad-esquina-der">✦</div>
+        <div class="pos-navidad-nieve">
+            <span>❄</span><span>✦</span><span>❅</span><span>✧</span><span>❄</span><span>✦</span>
+            <span>❅</span><span>✧</span><span>❄</span><span>✦</span><span>❅</span><span>✧</span>
+            <span>❄</span><span>✦</span><span>❅</span><span>✧</span><span>❄</span><span>✦</span>
+            <span>❅</span><span>✧</span><span>❄</span><span>✦</span><span>❅</span><span>✧</span>
+        </div>
+        <div class="pos-navidad-destellos">
+            <span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div>
+    </div>
+
+    <aside :class="sidebarOpen ? 'w-64 pos-sidebar-open' : 'w-16 pos-sidebar-closed'"
+        class="pos-navidad-sidebar bg-brand-green flex flex-col border-r-4 border-brand-gold h-full flex-shrink-0 z-20 transition-all duration-300 overflow-hidden">
+
+        {{-- Escena navideña de la barra lateral: solo decoración, no bloquea clics --}}
+        <div class="pos-sidebar-festive-scene" aria-hidden="true">
+            <div class="pos-sidebar-garland">
+                <span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span>
+                <span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span>
+            </div>
+            <div class="pos-sidebar-hanging">
+                <span class="pos-sidebar-bauble bauble-red">✦</span>
+                <span class="pos-sidebar-bauble bauble-gold">❄</span>
+                <span class="pos-sidebar-bauble bauble-green">✧</span>
+                <span class="pos-sidebar-bauble bauble-red">✦</span>
+                <span class="pos-sidebar-bauble bauble-gold">❅</span>
+            </div>
+            <div class="pos-sidebar-snowflakes">
+                <span>❄</span><span>✧</span><span>❅</span><span>✦</span><span>❄</span><span>✧</span>
+                <span>❅</span><span>✦</span><span>❄</span><span>✧</span><span>❅</span><span>✦</span>
+            </div>
+            <div class="pos-sidebar-mini-tree">
+                <span class="tree-star">★</span>
+                <span class="tree-layer tree-layer-one"></span>
+                <span class="tree-layer tree-layer-two"></span>
+                <span class="tree-layer tree-layer-three"></span>
+                <span class="tree-trunk"></span>
+                <i class="tree-light light-one"></i><i class="tree-light light-two"></i>
+                <i class="tree-light light-three"></i><i class="tree-light light-four"></i>
+            </div>
+            <div class="pos-sidebar-bottom-sparkles">✦　✧　❄　✧　✦</div>
+        </div>
 
         <div @click="toggle()" class="p-4 flex-shrink-0 flex items-center justify-center cursor-pointer select-none"
             title="Colapsar / expandir menú">
@@ -210,7 +261,7 @@
 
         <div class="bg-brand-green flex-shrink-0 z-10">
             <header
-                class="bg-brand-green py-1.5 px-4 flex justify-between items-center shadow-md border border-brand-gold mx-4 my-2 rounded-sm">
+                class="pos-navidad-header bg-brand-green py-1.5 px-4 flex justify-between items-center shadow-md border border-brand-gold mx-4 my-2 rounded-sm">
                 <div class="flex items-center gap-3">
                     <div
                         class="w-10 h-10 rounded-full border border-brand-gold overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">

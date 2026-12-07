@@ -456,3 +456,504 @@
 }
 
 [x-cloak] { display: none !important; }
+
+/* ============================================================
+   DECORACIÓN NAVIDEÑA POSICIONATE
+   Capa exclusivamente visual: no altera botones, rutas ni Alpine.
+   ============================================================ */
+.pos-navidad-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Guirnalda superior con luces cálidas y discretas */
+.pos-navidad-luces {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 25px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 0 2.5%;
+    border-top: 2px solid rgba(8, 46, 44, .72);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18));
+}
+
+.pos-navidad-luces span {
+    position: relative;
+    display: block;
+    width: 9px;
+    height: 13px;
+    margin-top: 5px;
+    border-radius: 45% 45% 50% 50%;
+    background: #e8c66b;
+    box-shadow: 0 0 7px rgba(232, 198, 107, .65);
+    animation: pos-navidad-brillo 2.8s ease-in-out infinite alternate;
+}
+
+.pos-navidad-luces span:nth-child(3n) {
+    background: #a32727;
+    box-shadow: 0 0 7px rgba(163, 39, 39, .55);
+    animation-delay: .7s;
+}
+
+.pos-navidad-luces span:nth-child(3n + 1) {
+    background: #f2eee2;
+    box-shadow: 0 0 7px rgba(242, 238, 226, .7);
+    animation-delay: 1.3s;
+}
+
+/* Copos pequeños distribuidos por la pantalla */
+.pos-navidad-nieve span {
+    position: absolute;
+    top: -24px;
+    left: var(--pos-x);
+    color: rgba(163, 39, 39, .48);
+    font-size: var(--pos-size, 15px);
+    text-shadow: 0 1px 3px rgba(255, 255, 255, .8);
+    animation: pos-navidad-caer var(--pos-duracion, 13s) linear infinite;
+    animation-delay: var(--pos-retraso, 0s);
+}
+
+.pos-navidad-nieve span:nth-child(1) { --pos-x: 8%; --pos-size: 16px; --pos-duracion: 15s; }
+.pos-navidad-nieve span:nth-child(2) { --pos-x: 21%; --pos-size: 12px; --pos-duracion: 12s; --pos-retraso: -5s; }
+.pos-navidad-nieve span:nth-child(3) { --pos-x: 36%; --pos-size: 18px; --pos-duracion: 17s; --pos-retraso: -9s; }
+.pos-navidad-nieve span:nth-child(4) { --pos-x: 49%; --pos-size: 13px; --pos-duracion: 14s; --pos-retraso: -3s; }
+.pos-navidad-nieve span:nth-child(5) { --pos-x: 64%; --pos-size: 17px; --pos-duracion: 16s; --pos-retraso: -11s; }
+.pos-navidad-nieve span:nth-child(6) { --pos-x: 76%; --pos-size: 12px; --pos-duracion: 13s; --pos-retraso: -7s; }
+.pos-navidad-nieve span:nth-child(7) { --pos-x: 88%; --pos-size: 17px; --pos-duracion: 18s; --pos-retraso: -2s; }
+.pos-navidad-nieve span:nth-child(8) { --pos-x: 96%; --pos-size: 12px; --pos-duracion: 14s; --pos-retraso: -8s; }
+
+@keyframes pos-navidad-brillo {
+    from { opacity: .62; transform: scale(.88); }
+    to { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes pos-navidad-caer {
+    0% { transform: translate3d(0, -25px, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: .72; }
+    88% { opacity: .62; }
+    100% { transform: translate3d(28px, 110vh, 0) rotate(220deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos-navidad-luces span,
+    .pos-navidad-nieve span { animation: none; }
+    .pos-navidad-nieve span { display: none; }
+}
+
+@media (max-width: 640px) {
+    .pos-navidad-luces span { width: 7px; height: 10px; }
+    .pos-navidad-nieve span:nth-child(even) { display: none; }
+}
+
+
+/* ============================================================
+   NAVIDAD INTENSA - POSICIONATE
+   Refuerzo visual: guirnaldas, más luces, nieve y destellos.
+   No intercepta clics ni modifica componentes funcionales.
+   ============================================================ */
+.pos-navidad-overlay {
+    z-index: 45;
+}
+
+/* Guirnalda superior más visible y con cable ligeramente ondulado */
+.pos-navidad-luces {
+    height: 34px;
+    border-top: 0;
+    background: transparent;
+}
+.pos-navidad-luces::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: -2%;
+    width: 104%;
+    height: 34px;
+    border-bottom: 2px solid rgba(35, 67, 48, .9);
+    border-radius: 0 0 50% 50%;
+    transform: translateY(-13px);
+    box-shadow: 0 3px 0 rgba(163, 39, 39, .16);
+}
+.pos-navidad-luces span {
+    z-index: 1;
+    width: 11px;
+    height: 17px;
+    margin-top: 9px;
+    border-radius: 45% 45% 55% 55%;
+    box-shadow: 0 0 8px currentColor, 0 0 17px currentColor;
+    animation-duration: 1.5s;
+}
+.pos-navidad-luces span:nth-child(4n + 1) { color: #fff1b8; background: #fff1b8; }
+.pos-navidad-luces span:nth-child(4n + 2) { color: #d52f3d; background: #d52f3d; animation-delay: .25s; }
+.pos-navidad-luces span:nth-child(4n + 3) { color: #2f9b63; background: #2f9b63; animation-delay: .55s; }
+.pos-navidad-luces span:nth-child(4n) { color: #f4d16d; background: #f4d16d; animation-delay: .85s; }
+
+/* Pequeña guirnalda vertical junto al borde izquierdo */
+.pos-navidad-guirnalda-lateral {
+    position: absolute;
+    left: 5px;
+    top: 15%;
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+    color: rgba(244, 209, 109, .8);
+    font-size: 17px;
+    text-shadow: 0 0 9px rgba(244, 209, 109, .8);
+    animation: pos-navidad-latido 2.4s ease-in-out infinite alternate;
+}
+.pos-navidad-esquina {
+    position: absolute;
+    top: 38px;
+    color: #d7b75e;
+    font-size: 30px;
+    text-shadow: 0 0 8px rgba(215, 183, 94, .8), 0 0 18px rgba(215, 183, 94, .45);
+    animation: pos-navidad-giro 8s linear infinite;
+}
+.pos-navidad-esquina-izq { left: 15px; }
+.pos-navidad-esquina-der { right: 18px; animation-direction: reverse; }
+
+/* Nieve más abundante, con tamaños y velocidades variadas */
+.pos-navidad-nieve span {
+    color: rgba(255, 255, 255, .82);
+    font-size: var(--pos-size, 17px);
+    text-shadow: 0 0 5px rgba(255, 255, 255, .9), 0 0 12px rgba(190, 220, 230, .65);
+    animation-duration: var(--pos-duracion, 11s);
+}
+.pos-navidad-nieve span:nth-child(1)  { --pos-x: 3%;  --pos-size: 19px; --pos-duracion: 12s; }
+.pos-navidad-nieve span:nth-child(2)  { --pos-x: 9%;  --pos-size: 13px; --pos-duracion: 9s;  --pos-retraso: -4s; }
+.pos-navidad-nieve span:nth-child(3)  { --pos-x: 16%; --pos-size: 22px; --pos-duracion: 15s; --pos-retraso: -8s; }
+.pos-navidad-nieve span:nth-child(4)  { --pos-x: 23%; --pos-size: 14px; --pos-duracion: 10s; --pos-retraso: -2s; }
+.pos-navidad-nieve span:nth-child(5)  { --pos-x: 31%; --pos-size: 18px; --pos-duracion: 13s; --pos-retraso: -6s; }
+.pos-navidad-nieve span:nth-child(6)  { --pos-x: 38%; --pos-size: 12px; --pos-duracion: 9s;  --pos-retraso: -3s; }
+.pos-navidad-nieve span:nth-child(7)  { --pos-x: 45%; --pos-size: 21px; --pos-duracion: 14s; --pos-retraso: -10s; }
+.pos-navidad-nieve span:nth-child(8)  { --pos-x: 52%; --pos-size: 15px; --pos-duracion: 11s; --pos-retraso: -5s; }
+.pos-navidad-nieve span:nth-child(9)  { --pos-x: 59%; --pos-size: 19px; --pos-duracion: 13s; --pos-retraso: -7s; }
+.pos-navidad-nieve span:nth-child(10) { --pos-x: 66%; --pos-size: 13px; --pos-duracion: 9s;  --pos-retraso: -1s; }
+.pos-navidad-nieve span:nth-child(11) { --pos-x: 73%; --pos-size: 22px; --pos-duracion: 15s; --pos-retraso: -9s; }
+.pos-navidad-nieve span:nth-child(12) { --pos-x: 80%; --pos-size: 14px; --pos-duracion: 10s; --pos-retraso: -4s; }
+.pos-navidad-nieve span:nth-child(13) { --pos-x: 87%; --pos-size: 20px; --pos-duracion: 14s; --pos-retraso: -11s; }
+.pos-navidad-nieve span:nth-child(14) { --pos-x: 94%; --pos-size: 15px; --pos-duracion: 11s; --pos-retraso: -6s; }
+.pos-navidad-nieve span:nth-child(15) { --pos-x: 6%;  --pos-size: 12px; --pos-duracion: 16s; --pos-retraso: -12s; }
+.pos-navidad-nieve span:nth-child(16) { --pos-x: 28%; --pos-size: 18px; --pos-duracion: 12s; --pos-retraso: -9s; }
+.pos-navidad-nieve span:nth-child(17) { --pos-x: 48%; --pos-size: 13px; --pos-duracion: 17s; --pos-retraso: -13s; }
+.pos-navidad-nieve span:nth-child(18) { --pos-x: 69%; --pos-size: 19px; --pos-duracion: 12s; --pos-retraso: -8s; }
+.pos-navidad-nieve span:nth-child(19) { --pos-x: 91%; --pos-size: 12px; --pos-duracion: 16s; --pos-retraso: -10s; }
+.pos-navidad-nieve span:nth-child(20) { --pos-x: 98%; --pos-size: 18px; --pos-duracion: 13s; --pos-retraso: -5s; }
+.pos-navidad-nieve span:nth-child(21) { --pos-x: 19%; --pos-size: 15px; --pos-duracion: 15s; --pos-retraso: -14s; }
+.pos-navidad-nieve span:nth-child(22) { --pos-x: 41%; --pos-size: 20px; --pos-duracion: 12s; --pos-retraso: -11s; }
+.pos-navidad-nieve span:nth-child(23) { --pos-x: 62%; --pos-size: 14px; --pos-duracion: 16s; --pos-retraso: -7s; }
+.pos-navidad-nieve span:nth-child(24) { --pos-x: 84%; --pos-size: 19px; --pos-duracion: 13s; --pos-retraso: -12s; }
+
+/* Destellos decorativos distribuidos en los márgenes */
+.pos-navidad-destellos span {
+    position: absolute;
+    color: #c9a94f;
+    font-size: 19px;
+    text-shadow: 0 0 8px rgba(201, 169, 79, .8);
+    animation: pos-navidad-destello 2s ease-in-out infinite alternate;
+}
+.pos-navidad-destellos span:nth-child(1) { left: 12%; top: 28%; animation-delay: .2s; }
+.pos-navidad-destellos span:nth-child(2) { left: 27%; top: 72%; animation-delay: 1s; }
+.pos-navidad-destellos span:nth-child(3) { left: 53%; top: 18%; animation-delay: .6s; }
+.pos-navidad-destellos span:nth-child(4) { left: 72%; top: 83%; animation-delay: 1.3s; }
+.pos-navidad-destellos span:nth-child(5) { left: 89%; top: 35%; animation-delay: .8s; }
+.pos-navidad-destellos span:nth-child(6) { left: 94%; top: 68%; animation-delay: 1.5s; }
+
+/* Toque festivo en el marco del menú y encabezado */
+.pos-navidad-sidebar {
+    box-shadow: inset -4px 0 0 rgba(201, 169, 79, .18), 3px 0 18px rgba(163, 39, 39, .12);
+}
+.pos-navidad-sidebar > div:first-child {
+    position: relative;
+}
+.pos-navidad-sidebar > div:first-child::after {
+    content: "✦  ✧  ✦";
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #e2c36b;
+    font-size: 11px;
+    letter-spacing: 7px;
+    pointer-events: none;
+    text-shadow: 0 0 7px rgba(226, 195, 107, .7);
+}
+.pos-navidad-header {
+    box-shadow: 0 3px 15px rgba(0, 0, 0, .22), 0 0 12px rgba(201, 169, 79, .18);
+}
+
+@keyframes pos-navidad-latido {
+    from { opacity: .45; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(3px); }
+}
+@keyframes pos-navidad-giro {
+    from { transform: rotate(0deg) scale(.9); }
+    to { transform: rotate(360deg) scale(1.08); }
+}
+@keyframes pos-navidad-destello {
+    from { opacity: .25; transform: scale(.7) rotate(0deg); }
+    to { opacity: 1; transform: scale(1.25) rotate(35deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos-navidad-guirnalda-lateral,
+    .pos-navidad-esquina,
+    .pos-navidad-destellos span { animation: none; }
+}
+@media (max-width: 640px) {
+    .pos-navidad-guirnalda-lateral { left: 2px; gap: 30px; font-size: 13px; }
+    .pos-navidad-esquina { font-size: 22px; }
+    .pos-navidad-destellos span:nth-child(even) { display: none; }
+}
+
+
+/* ============================================================
+   DECORACIÓN EXTRA DE LA BARRA LATERAL
+   Elementos puramente visuales: no cambian navegación ni clics.
+   ============================================================ */
+.pos-navidad-sidebar {
+    position: relative;
+    isolation: isolate;
+    background-image:
+        radial-gradient(ellipse at 50% 16%, rgba(255,255,255,.055), transparent 48%),
+        linear-gradient(180deg, rgba(8,54,47,.18), transparent 42%, rgba(0,0,0,.12));
+}
+
+.pos-sidebar-festive-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity .3s ease;
+}
+.pos-navidad-sidebar > :not(.pos-sidebar-festive-scene) {
+    position: relative;
+    z-index: 2;
+}
+
+/* Guirnalda de pino y bombillitos en la parte superior */
+.pos-sidebar-garland {
+    position: absolute;
+    top: -17px;
+    left: -8%;
+    width: 116%;
+    height: 63px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 0 7px 8px;
+    border-bottom: 3px solid #244d38;
+    border-radius: 0 0 48% 48%;
+    filter: drop-shadow(0 3px 2px rgba(0,0,0,.35));
+}
+.pos-sidebar-garland::before,
+.pos-sidebar-garland::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 24px;
+    left: 0;
+    bottom: 3px;
+    border-bottom: 7px dotted #356b43;
+    border-radius: 0 0 50% 50%;
+    opacity: .9;
+}
+.pos-sidebar-garland::after {
+    bottom: 9px;
+    border-bottom: 3px solid rgba(184,145,66,.8);
+    opacity: .7;
+}
+.pos-sidebar-garland span {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 8px;
+    height: 11px;
+    margin-bottom: -4px;
+    border-radius: 50% 50% 45% 45%;
+    color: #ffe7a0;
+    background: #ffe7a0;
+    box-shadow: 0 0 7px 2px currentColor, 0 0 15px currentColor;
+    animation: pos-sidebar-bulb 1.4s ease-in-out infinite alternate;
+}
+.pos-sidebar-garland span:nth-child(4n + 1) { color: #f5d36e; background: #f5d36e; }
+.pos-sidebar-garland span:nth-child(4n + 2) { color: #d93643; background: #d93643; animation-delay: .3s; }
+.pos-sidebar-garland span:nth-child(4n + 3) { color: #58b77b; background: #58b77b; animation-delay: .6s; }
+.pos-sidebar-garland span:nth-child(4n) { color: #fff5d7; background: #fff5d7; animation-delay: .9s; }
+
+/* Adornos colgantes en el lateral, como esferas de árbol */
+.pos-sidebar-hanging {
+    position: absolute;
+    top: 78px;
+    right: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    opacity: .9;
+}
+.pos-sidebar-bauble {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    font-size: 12px;
+    box-shadow: inset -3px -3px 5px rgba(0,0,0,.28), 0 0 9px currentColor;
+    animation: pos-sidebar-sway 3s ease-in-out infinite alternate;
+}
+.pos-sidebar-bauble::before {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 25px;
+    left: 50%;
+    bottom: 100%;
+    background: rgba(224,197,126,.75);
+}
+.bauble-red { color: #ffe3a0; background: radial-gradient(circle at 30% 25%, #ff9b9b, #b51f32 70%); }
+.bauble-gold { color: #fff2c5; background: radial-gradient(circle at 30% 25%, #fff1b1, #b58a31 72%); }
+.bauble-green { color: #d9ffe2; background: radial-gradient(circle at 30% 25%, #9de0ad, #236b43 72%); }
+.pos-sidebar-bauble:nth-child(even) { animation-delay: .7s; }
+
+/* Copitos dentro del panel verde */
+.pos-sidebar-snowflakes span {
+    position: absolute;
+    color: rgba(255,255,255,.7);
+    text-shadow: 0 0 7px rgba(255,255,255,.65);
+    animation: pos-sidebar-snow 8s linear infinite;
+}
+.pos-sidebar-snowflakes span:nth-child(1) { left: 12%; top: 17%; font-size: 14px; animation-delay: -2s; }
+.pos-sidebar-snowflakes span:nth-child(2) { left: 72%; top: 24%; font-size: 12px; animation-delay: -5s; }
+.pos-sidebar-snowflakes span:nth-child(3) { left: 34%; top: 39%; font-size: 17px; animation-delay: -1s; }
+.pos-sidebar-snowflakes span:nth-child(4) { left: 83%; top: 51%; font-size: 13px; animation-delay: -6s; }
+.pos-sidebar-snowflakes span:nth-child(5) { left: 16%; top: 64%; font-size: 18px; animation-delay: -3s; }
+.pos-sidebar-snowflakes span:nth-child(6) { left: 60%; top: 73%; font-size: 12px; animation-delay: -7s; }
+.pos-sidebar-snowflakes span:nth-child(7) { left: 42%; top: 83%; font-size: 15px; animation-delay: -4s; }
+.pos-sidebar-snowflakes span:nth-child(8) { left: 91%; top: 91%; font-size: 12px; animation-delay: -2.5s; }
+.pos-sidebar-snowflakes span:nth-child(9) { left: 7%; top: 47%; font-size: 12px; animation-delay: -6.5s; }
+.pos-sidebar-snowflakes span:nth-child(10) { left: 53%; top: 28%; font-size: 11px; animation-delay: -3.5s; }
+.pos-sidebar-snowflakes span:nth-child(11) { left: 25%; top: 91%; font-size: 13px; animation-delay: -5.5s; }
+.pos-sidebar-snowflakes span:nth-child(12) { left: 76%; top: 66%; font-size: 16px; animation-delay: -1.5s; }
+
+/* Arbolito decorativo al pie del menú */
+.pos-sidebar-mini-tree {
+    position: absolute;
+    right: 15px;
+    bottom: 64px;
+    width: 48px;
+    height: 79px;
+    opacity: .82;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.35));
+    transition: transform .3s ease, opacity .3s ease;
+}
+.pos-sidebar-mini-tree .tree-star {
+    position: absolute;
+    top: -8px;
+    left: 17px;
+    color: #ffdf79;
+    font-size: 17px;
+    text-shadow: 0 0 8px #ffdf79, 0 0 15px #ffdf79;
+    animation: pos-sidebar-star 1.5s ease-in-out infinite alternate;
+}
+.pos-sidebar-mini-tree .tree-layer {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: solid transparent;
+    border-right: solid transparent;
+    border-bottom: solid #237347;
+    filter: drop-shadow(0 2px 1px rgba(0,0,0,.25));
+}
+.tree-layer-one { top: 8px; border-left-width: 14px; border-right-width: 14px; border-bottom-width: 25px; }
+.tree-layer-two { top: 23px; border-left-width: 19px; border-right-width: 19px; border-bottom-width: 29px; border-bottom-color: #1d633c !important; }
+.tree-layer-three { top: 40px; border-left-width: 23px; border-right-width: 23px; border-bottom-width: 30px; border-bottom-color: #164e34 !important; }
+.pos-sidebar-mini-tree .tree-trunk {
+    position: absolute;
+    bottom: 0;
+    left: 21px;
+    width: 7px;
+    height: 13px;
+    background: #93602f;
+}
+.pos-sidebar-mini-tree .tree-light {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 0 0 7px 2px currentColor;
+    animation: pos-sidebar-bulb .9s ease-in-out infinite alternate;
+}
+.light-one { top: 24px; left: 22px; color: #f5d36e; background: currentColor; }
+.light-two { top: 42px; left: 12px; color: #e74b54; background: currentColor; animation-delay: .3s !important; }
+.light-three { top: 51px; left: 29px; color: #fff1cf; background: currentColor; animation-delay: .6s !important; }
+.light-four { top: 64px; left: 20px; color: #f5d36e; background: currentColor; animation-delay: .8s !important; }
+.pos-sidebar-bottom-sparkles {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    color: rgba(238,205,119,.7);
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    text-shadow: 0 0 8px rgba(238,205,119,.65);
+}
+
+/* Mantiene el menú legible y la decoración compacta al colapsar */
+.pos-sidebar-closed .pos-sidebar-hanging,
+.pos-sidebar-closed .pos-sidebar-mini-tree,
+.pos-sidebar-closed .pos-sidebar-bottom-sparkles { opacity: .38; transform: scale(.8); }
+.pos-navidad-sidebar .btn-sidebar,
+.pos-navidad-sidebar .btn-sidebar-sub { position: relative; }
+.pos-navidad-sidebar .btn-sidebar:hover,
+.pos-navidad-sidebar .btn-sidebar-sub:hover {
+    background: linear-gradient(90deg, rgba(255,255,255,.07), rgba(201,169,79,.12));
+    text-shadow: 0 0 8px rgba(255,220,140,.3);
+}
+.pos-navidad-sidebar .btn-sidebar.is-active {
+    background: linear-gradient(90deg, rgba(201,169,79,.16), transparent);
+    border-left: 3px solid #e5c56f;
+}
+
+@keyframes pos-sidebar-bulb {
+    from { opacity: .58; filter: brightness(.8); transform: scale(.88); }
+    to { opacity: 1; filter: brightness(1.35); transform: scale(1.08); }
+}
+@keyframes pos-sidebar-sway {
+    from { transform: rotate(-8deg) translateY(0); }
+    to { transform: rotate(8deg) translateY(3px); }
+}
+@keyframes pos-sidebar-snow {
+    0% { opacity: 0; transform: translateY(-8px) rotate(0deg); }
+    20%, 80% { opacity: .72; }
+    100% { opacity: 0; transform: translateY(75px) rotate(150deg); }
+}
+@keyframes pos-sidebar-star {
+    from { opacity: .65; transform: scale(.85) rotate(-8deg); }
+    to { opacity: 1; transform: scale(1.15) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos-sidebar-garland span,
+    .pos-sidebar-bauble,
+    .pos-sidebar-snowflakes span,
+    .pos-sidebar-mini-tree .tree-star,
+    .pos-sidebar-mini-tree .tree-light { animation: none !important; }
+    .pos-sidebar-snowflakes { display: none; }
+}
+@media (max-width: 640px) {
+    .pos-sidebar-hanging { right: 4px; transform: scale(.8); transform-origin: top right; }
+    .pos-sidebar-mini-tree { right: 5px; transform: scale(.78); transform-origin: bottom right; }
+}
