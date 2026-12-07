@@ -15,7 +15,7 @@
     /*--color-brand-green: rgb(7, 46, 44);
     --color-brand-gold: rgb(204, 180, 99);*/
     --color-brand-green: rgb(7, 46, 44);
-    --color-brand-gold: rgb(163, 39, 39);
+    --color-brand-gold: rgb(230, 0, 0);
 
 }
 @layer components {
@@ -59,7 +59,7 @@
     background-size: 0.9em;
 }
 .btn-gold {
-        @apply bg-brand-gold text-black font-bold py-2 px-4 rounded-xl 
+        @apply bg-brand-gold text-white font-bold py-2 px-4 rounded-xl 
                hover:scale-105 transition-transform uppercase 
               shadow-lg text-sm cursor-pointer;
     }

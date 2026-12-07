@@ -9,7 +9,7 @@
     <div class="flex flex-wrap items-center gap-3">
 
         <div class="flex items-center gap-2 uppercase">
-            <span class="text-brand-green font-black text-lg tracking-wider">
+            <span class="text-white font-black text-lg tracking-wider">
                 {{ $titulo }}
             </span>
         </div>
