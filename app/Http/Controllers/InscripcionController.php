@@ -295,10 +295,19 @@ class InscripcionController extends Controller
     {
         $curso = Curso::findOrFail($id);
         $usuario = auth()->user();
-        $estudiantes = $this->buildStudentsQuery($request, $usuario, $id)->paginate(10)->withQueryString();
+
+        $estudiantes = $this->buildStudentsQuery($request, $usuario, $id)
+            ->paginate(10)
+            ->withQueryString();
+
         $personales = Personal::with('persona')->get();
 
-        return view('cursos.estudiantes', compact('curso', 'estudiantes', 'usuario', 'personales'));
+        return view('cursos.estudiantes', compact(
+            'curso',
+            'estudiantes',
+            'usuario',
+            'personales'
+        ));
     }
 
     public function updateEstadia(Request $request, $id_estudiante)
@@ -334,7 +343,12 @@ class InscripcionController extends Controller
 
         $curso = Curso::findOrFail($id);
         $usuario = auth()->user();
-        $estudiantes = $this->buildStudentsQuery($request, $usuario, $id)->get();
+        $estudiantes = $this->buildStudentsQuery(
+            $request,
+            $usuario,
+            $id,
+            true
+        )->get();
 
         $columnasDisponibles = array_keys(StudentExportColumns::labels());
 
@@ -358,8 +372,7 @@ class InscripcionController extends Controller
         );
     }
 
-
-    private function buildStudentsQuery(Request $request, $usuario, $idCurso = null)
+    private function buildStudentsQuery(Request $request, $usuario, $idCurso = null, $esExportacion = false)
     {
         $query = DB::table('curso_estudiante')
             ->join('estudiante', 'curso_estudiante.id_estudiante', '=', 'estudiante.id_estudiante')
@@ -443,7 +456,47 @@ class InscripcionController extends Controller
             }
         }
 
-        return $query->orderBy('curso_estudiante.created_at', 'desc');
+
+        $columnasOrdenables = [
+            'nombre' => 'estudiante.nombre',
+            'apellido_p' => 'estudiante.apellido_p',
+            'apellido_m' => 'estudiante.apellido_m',
+        ];
+
+        if ($esExportacion) {
+
+            $ordenarPor = $request->input('exportar_por', 'fecha');
+            $direccion = $request->input('exportar_direccion', 'desc');
+
+        } else {
+
+            $ordenarPor = $request->input('ordenar_por', 'fecha');
+            $direccion = $request->input('direccion', 'desc');
+        }
+
+        $direccion = in_array($direccion, ['asc', 'desc'], true)
+            ? $direccion
+            : 'desc';
+
+        if (isset($columnasOrdenables[$ordenarPor])) {
+
+            $columna = $columnasOrdenables[$ordenarPor];
+
+            $query->orderByRaw(
+                "LOWER(unaccent(COALESCE({$columna}, ''))) {$direccion}"
+            );
+
+            $query->orderBy('estudiante.apellido_p', 'asc')
+                ->orderBy('estudiante.apellido_m', 'asc')
+                ->orderBy('estudiante.nombre', 'asc');
+
+        } else {
+
+            $query->orderBy('curso_estudiante.created_at', 'desc');
+        }
+
+
+        return $query;
     }
 
     public function change(Request $request, $id)

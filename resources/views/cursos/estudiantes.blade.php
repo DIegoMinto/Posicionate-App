@@ -130,38 +130,52 @@
                 </form>
             </x-slot>
 
-            @if($usuario->hasRole('super_admin') || $usuario->hasAnyCargo(['coordinador_marketing', 'asistente_academico', 'coordinador_academico']))
+            
+@if($usuario->hasRole('super_admin') || $usuario->hasAnyCargo(['coordinador_marketing', 'asistente_academico', 'coordinador_academico']))
     <div class="flex gap-2">
 
-        {{-- Botón que abre el modal en vez del link directo --}}
         <div x-data="{ openExportPdf: false }">
+
+            {{-- BOTÓN PARA ABRIR MODAL --}}
             <button type="button" @click="openExportPdf = true"
                 class="bg-red-700 text-white text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-red-800 transition cursor-pointer">
-                Exportar PDF
+                Exportar PDF / Excel
             </button>
 
+            {{-- MODAL --}}
             <div x-show="openExportPdf" x-cloak
                 class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
 
-                <div class="bg-white p-6 rounded-sm shadow-2xl w-96 text-left border-t-4 border-red-600 font-sans"
+                <div class="bg-white p-6 rounded-sm shadow-2xl w-96 max-w-[95vw] text-left border-t-4 border-red-600 font-sans"
                     @click.away="openExportPdf = false">
 
                     <h3 class="text-red-600 uppercase mb-4 font-bold text-sm">
-                        Elegir columnas a exportar
+                        Configurar exportación
                     </h3>
 
-                    <form method="GET" action="{{ route('curso.estudiantes.export.pdf', $curso->id_curso) }}">
+                    <form method="GET"
+                        action="{{ route('curso.estudiantes.export.pdf', $curso->id_curso) }}"
+                        id="formExportarEstudiantes">
 
-                        {{-- Mantener los filtros que ya estaban aplicados --}}
+                        {{-- CONSERVAR FILTROS --}}
                         @foreach(request()->query() as $key => $value)
-                            @if($key !== 'columns')
-                                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                            @if(!in_array($key, ['columns', 'exportar_por', 'exportar_direccion']))
+                                @if(!is_array($value))
+                                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                @endif
                             @endif
                         @endforeach
 
-                        @php $columnasDisponibles = \App\Support\StudentExportColumns::labels(); @endphp
+                        @php
+                            $columnasDisponibles = \App\Support\StudentExportColumns::labels();
+                        @endphp
 
-                        <div class="grid grid-cols-2 gap-2 mb-4 max-h-64 overflow-y-auto">
+                        {{-- SELECCIÓN DE COLUMNAS --}}
+                        <h4 class="text-gray-700 font-bold text-[11px] mb-2">
+                            COLUMNAS A EXPORTAR
+                        </h4>
+
+                        <div class="grid grid-cols-2 gap-2 mb-4 max-h-48 overflow-y-auto">
                             @foreach($columnasDisponibles as $valor => $etiqueta)
                                 <label class="flex items-center gap-2 text-[11px] text-gray-700 cursor-pointer">
                                     <input type="checkbox" name="columns[]" value="{{ $valor }}" checked
@@ -171,27 +185,73 @@
                             @endforeach
                         </div>
 
-                        <div class="flex justify-end gap-3">
+                        {{-- ORDEN ALFABÉTICO --}}
+                        <div class="border-t border-gray-200 pt-4 mt-3 mb-4">
+
+                            <h4 class="text-gray-800 uppercase font-bold text-[11px] mb-3">
+                                <i class="fas fa-sort-alpha-down mr-1"></i>
+                                Ordenar estudiantes por
+                            </h4>
+
+                            <label class="block text-[10px] font-bold text-gray-600 mb-1">
+                                COLUMNA
+                            </label>
+
+                            <select name="exportar_por"
+                                class="w-full border border-gray-300 rounded-md px-3 py-2 text-xs mb-3">
+
+                                <option value="fecha">Fecha de registro</option>
+                                <option value="nombre">Nombre</option>
+                                <option value="apellido_p">Apellido paterno</option>
+                                <option value="apellido_m">Apellido materno</option>
+
+                            </select>
+
+                            <label class="block text-[10px] font-bold text-gray-600 mb-1">
+                                DIRECCIÓN
+                            </label>
+
+                            <select name="exportar_direccion"
+                                class="w-full border border-gray-300 rounded-md px-3 py-2 text-xs">
+
+                                <option value="asc">A → Z (Ascendente)</option>
+                                <option value="desc">Z → A (Descendente)</option>
+
+                            </select>
+                        </div>
+
+                        {{-- BOTONES --}}
+                        <div class="flex justify-end gap-2 flex-wrap">
+
                             <button type="button" @click="openExportPdf = false"
-                                class="text-[9px] font-sans cursor-pointer uppercase hover:text-red-600 transition-colors">
+                                class="text-[9px] font-sans cursor-pointer uppercase hover:text-red-600 transition-colors px-2">
                                 Cancelar
                             </button>
+
+                            {{-- EXPORTAR PDF --}}
                             <button type="submit"
+                                formaction="{{ route('curso.estudiantes.export.pdf', $curso->id_curso) }}"
                                 class="bg-red-600 text-white px-4 py-2 rounded-sm text-[9px] font-sans uppercase cursor-pointer hover:bg-red-700 transition-colors">
-                                Exportar
+                                Exportar PDF
                             </button>
+
+                            {{-- EXPORTAR EXCEL --}}
+                            <button type="submit"
+                                formaction="{{ route('curso.estudiantes.export.excel', ['id' => $curso->id_curso]) }}"
+                                class="bg-brand-green text-white px-4 py-2 rounded-sm text-[9px] font-sans uppercase cursor-pointer hover:bg-green-800 transition-colors">
+                                Exportar Excel
+                            </button>
+
                         </div>
+
                     </form>
                 </div>
             </div>
         </div>
 
-        <a href="{{ route('curso.estudiantes.export.excel', array_merge(['id' => $curso->id_curso], request()->query())) }}"
-            class="bg-brand-green text-white text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-green-800 transition">
-            Exportar Excel
-        </a>
     </div>
 @endif
+
         </x-page-header>
 
         <div class="p-6">
@@ -211,9 +271,59 @@
                                 <th class="py-3 px-4 whitespace-nowrap">N°</th>
                                 <th class="py-3 px-4 whitespace-nowrap">CI</th>
                                 <th class="py-3 px-4 whitespace-nowrap">Ext</th>
-                                <th class="py-3 px-4 whitespace-nowrap">Nombre</th>
-                                <th class="py-3 px-4 whitespace-nowrap">Apellido Paterno</th>
-                                <th class="py-3 px-4 whitespace-nowrap">Apellido Materno</th>
+                                {{-- NOMBRE --}}
+<th class="py-3 px-4 whitespace-nowrap">
+    <a href="{{ request()->fullUrlWithQuery([
+        'ordenar_por' => 'nombre',
+        'direccion' => request('ordenar_por') === 'nombre' && request('direccion') === 'asc' ? 'desc' : 'asc'
+    ]) }}"
+       class="flex items-center gap-2 hover:text-brand-gold transition-colors">
+
+        Nombre
+
+        @if(request('ordenar_por') === 'nombre')
+            <span>{{ request('direccion') === 'asc' ? '↑' : '↓' }}</span>
+        @else
+            <span class="opacity-40">↕</span>
+        @endif
+    </a>
+</th>
+
+{{-- APELLIDO PATERNO --}}
+<th class="py-3 px-4 whitespace-nowrap">
+    <a href="{{ request()->fullUrlWithQuery([
+        'ordenar_por' => 'apellido_p',
+        'direccion' => request('ordenar_por') === 'apellido_p' && request('direccion') === 'asc' ? 'desc' : 'asc'
+    ]) }}"
+       class="flex items-center gap-2 hover:text-brand-gold transition-colors">
+
+        Apellido Paterno
+
+        @if(request('ordenar_por') === 'apellido_p')
+            <span>{{ request('direccion') === 'asc' ? '↑' : '↓' }}</span>
+        @else
+            <span class="opacity-40">↕</span>
+        @endif
+    </a>
+</th>
+
+{{-- APELLIDO MATERNO --}}
+<th class="py-3 px-4 whitespace-nowrap">
+    <a href="{{ request()->fullUrlWithQuery([
+        'ordenar_por' => 'apellido_m',
+        'direccion' => request('ordenar_por') === 'apellido_m' && request('direccion') === 'asc' ? 'desc' : 'asc'
+    ]) }}"
+       class="flex items-center gap-2 hover:text-brand-gold transition-colors">
+
+        Apellido Materno
+
+        @if(request('ordenar_por') === 'apellido_m')
+            <span>{{ request('direccion') === 'asc' ? '↑' : '↓' }}</span>
+        @else
+            <span class="opacity-40">↕</span>
+        @endif
+    </a>
+</th>
                                 <th class="py-3 px-4 whitespace-nowrap">Teléfono</th>
                                 <th class="py-3 px-4 whitespace-nowrap">Correo</th>
                                 <th class="py-3 px-4 whitespace-nowrap">Asesor</th>

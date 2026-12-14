@@ -24,13 +24,14 @@ class StudentsExport implements FromCollection, WithHeadings, WithMapping, Shoul
         $this->idCurso = $idCurso;
     }
 
+
     public function collection(): Collection
     {
         $query = DB::table('curso_estudiante')
             ->join('estudiante', 'curso_estudiante.id_estudiante', '=', 'estudiante.id_estudiante')
             ->join('curso', 'curso_estudiante.id_curso', '=', 'curso.id_curso')
-            ->join('personal', 'curso_estudiante.id_personal', '=', 'personal.id_personal')
-            ->join('persona', 'personal.id_persona', '=', 'persona.id_persona')
+            ->leftJoin('personal', 'curso_estudiante.id_personal', '=', 'personal.id_personal')
+            ->leftJoin('persona', 'personal.id_persona', '=', 'persona.id_persona')
             ->select(
                 'estudiante.*',
                 'curso.nombre as curso_nombre',
@@ -44,7 +45,16 @@ class StudentsExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $query->where('curso_estudiante.id_curso', $this->idCurso);
         }
 
-        if ($this->usuario->rol === 'user') {
+        $puedeVerTodos = $this->usuario->hasAnyRole(['admin', 'super_admin'])
+            || $this->usuario->hasAnyCargo([
+                'coordinador_marketing',
+                'contador',
+                'asistente_contable',
+                'supervisor_academico',
+                'coordinador_academico'
+            ]);
+
+        if (!$puedeVerTodos) {
             $query->where('curso_estudiante.id_personal', $this->usuario->id_personal);
         }
 
@@ -58,11 +68,12 @@ class StudentsExport implements FromCollection, WithHeadings, WithMapping, Shoul
 
         if ($this->request->filled('search')) {
             $search = $this->request->search;
+
             $query->where(function ($q) use ($search) {
-                $q->where('estudiante.nombre', 'ILIKE', "%$search%")
-                    ->orWhere('estudiante.apellido_p', 'ILIKE', "%$search%")
-                    ->orWhere('estudiante.apellido_m', 'ILIKE', "%$search%")
-                    ->orWhere('estudiante.ci', 'ILIKE', "%$search%");
+                $q->whereRaw("unaccent(estudiante.nombre) ILIKE unaccent(?)", ["%$search%"])
+                    ->orWhereRaw("unaccent(estudiante.apellido_p) ILIKE unaccent(?)", ["%$search%"])
+                    ->orWhereRaw("unaccent(estudiante.apellido_m) ILIKE unaccent(?)", ["%$search%"])
+                    ->orWhereRaw("unaccent(estudiante.ci) ILIKE unaccent(?)", ["%$search%"]);
             });
         }
 
@@ -74,7 +85,50 @@ class StudentsExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $query->whereDate('curso_estudiante.created_at', '<=', $this->request->fecha_fin);
         }
 
-        return $query->orderBy('curso_estudiante.created_at', 'desc')->get();
+        if ($this->request->filled('estadia')) {
+            $query->where('curso_estudiante.estadia', $this->request->estadia);
+        }
+
+        if ($this->request->filled('moodle_habilitado')) {
+            if ($this->request->moodle_habilitado === 'na') {
+                $query->whereNull('estudiante.moodle_usuario');
+            } else {
+                $query->whereNotNull('estudiante.moodle_usuario')
+                    ->where('estudiante.moodle_habilitado', $this->request->moodle_habilitado);
+            }
+        }
+
+        // ORDENAMIENTO PARA EXCEL
+        $columnasOrdenables = [
+            'nombre' => 'estudiante.nombre',
+            'apellido_p' => 'estudiante.apellido_p',
+            'apellido_m' => 'estudiante.apellido_m',
+        ];
+
+        $ordenarPor = $this->request->input('exportar_por', 'fecha');
+        $direccion = $this->request->input('exportar_direccion', 'desc');
+
+        $direccion = in_array($direccion, ['asc', 'desc'], true)
+            ? $direccion
+            : 'desc';
+
+        if (isset($columnasOrdenables[$ordenarPor])) {
+
+            $columna = $columnasOrdenables[$ordenarPor];
+
+            $query->orderByRaw(
+                "LOWER(unaccent(COALESCE({$columna}, ''))) {$direccion}"
+            );
+
+            $query->orderBy('estudiante.apellido_p', 'asc')
+                ->orderBy('estudiante.apellido_m', 'asc')
+                ->orderBy('estudiante.nombre', 'asc');
+
+        } else {
+            $query->orderBy('curso_estudiante.created_at', 'desc');
+        }
+
+        return $query->get();
     }
 
     public function headings(): array
