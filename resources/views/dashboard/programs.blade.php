@@ -260,6 +260,69 @@
                                                 </a>
                                             @endif
 
+                                            {{-- GESTIÓN DE CERTIFICADOS --}}
+
+@if (
+    $usuario->hasAnyCargo([
+        'coordinador_academico',
+        'asistente_academico'
+    ]) || $usuario->rol === 'super_admin'
+)
+
+    {{-- BOTÓN: SOLICITUDES DE CERTIFICADOS --}}
+    <a href="{{ route('certificados.index', ['id_curso' => $curso->id_curso]) }}"
+        class="group relative flex items-center justify-center"
+        title="Solicitudes de Certificados">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+            class="w-10 h-10 p-1.5 text-brand-green"
+            fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="1.8">
+
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9.5 15l-2.5 6.5 5-2.5 5 2.5-2.5-6.5" />
+
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 3a7.5 7.5 0 100 15 7.5 7.5 0 000-15z" />
+
+            <circle cx="12" cy="10.5" r="4.5" />
+
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 8.5l1 2h2l-1.5 1.2.5 2.3-2-1.5-2 1.5.5-2.3L9 10.5h2z" />
+        </svg>
+
+        <span class="absolute -top-8 scale-0 transition-all rounded bg-gray-800 px-2 py-1 text-[10px] text-white group-hover:scale-100 whitespace-nowrap z-50 shadow-lg">
+            Solicitudes de Certificados
+        </span>
+    </a>
+
+
+    {{-- BOTÓN: COPIAR ENLACE DE SOLICITUD --}}
+    <button
+        type="button"
+        onclick="copiarEnlaceCertificado('{{ route('certificados.verificar', ['id_curso' => $curso->id_curso]) }}', this)"
+        class="group relative flex items-center justify-center"
+        title="Copiar enlace de solicitud">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+            class="w-10 h-10 p-1.5 text-brand-green hover:text-brand-gold transition"
+            fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="1.8">
+
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16 8V5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h3" />
+        </svg>
+
+        <span class="absolute -top-8 scale-0 transition-all rounded bg-gray-800 px-2 py-1 text-[10px] text-white group-hover:scale-100 whitespace-nowrap z-50 shadow-lg">
+            Copiar enlace de solicitud
+        </span>
+    </button>
+
+@endif
+
+
                                             <div x-data="{ openEstudiantes: false }">
 
                                                 <button @click="openEstudiantes = true"
@@ -600,6 +663,40 @@
 </div>
 
     </x-layout-dashboard>
+
+    <script>
+        function copiarEnlaceCertificado(url, boton) {
+            navigator.clipboard.writeText(url)
+                .then(() => {
+                    const original = boton.innerHTML;
+
+                    boton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="w-10 h-10 p-1.5 text-green-600"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M5 13l4 4L19 7"/>
+                        </svg>
+                    `;
+
+                    boton.title = '¡Enlace copiado!';
+
+                    setTimeout(() => {
+                        boton.innerHTML = original;
+                        boton.title = 'Copiar enlace de solicitud';
+                    }, 1800);
+                })
+                .catch(() => {
+                    window.prompt('Copia este enlace:', url);
+                });
+        }
+    </script>
+</body>
+</html>
 </body>
 
 </html>

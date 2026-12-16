@@ -19,6 +19,7 @@ use App\Http\Controllers\ContrasenaController;
 use App\Http\Controllers\AreaController;
 use App\Http\Controllers\LineaPosicionateController;
 use App\Http\Controllers\MasterclassController;
+use App\Http\Controllers\CertificadoController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -51,6 +52,49 @@ Route::post('/registrodocente', [DocenteController::class, 'store'])->name('doce
 Route::get('/inscripcion/{id_curso}/{id_personal}', [InscripcionController::class, 'showForm'])->name('inscripcion.public');
 Route::post('/inscripcion/store', [InscripcionController::class, 'store'])->name('inscripcion.store');
 
+// ============================================================
+// RUTAS PÚBLICAS DE SOLICITUD DE CERTIFICADOS
+// ============================================================
+
+Route::prefix('certificados')->name('certificados.')->group(function () {
+
+    // Formulario para verificar carnet.
+    Route::get('/curso/{id_curso}', [CertificadoController::class, 'verificar'])
+        ->name('verificar');
+
+    // Validar carnet e inscripción.
+    Route::post('/curso/{id_curso}/validar', [CertificadoController::class, 'validar'])
+        ->middleware('throttle:5,1')
+        ->name('validar');
+
+    Route::post('/curso/{id_curso}/solicitar', [CertificadoController::class, 'solicitar'])
+        ->middleware('throttle:5,1')
+        ->name('solicitar');
+
+});
+
+// ============================================================
+// RUTAS ADMINISTRATIVAS DE CERTIFICADOS
+// ============================================================
+
+Route::middleware(['auth', 'vigente'])->group(function () {
+
+    Route::get(
+        '/certificados/curso/{id_curso}/solicitudes',
+        [CertificadoController::class, 'index']
+    )->name('certificados.index');
+
+    Route::get(
+        '/certificados/curso/{id_curso}/configuracion',
+        [CertificadoController::class, 'configuracion']
+    )->name('certificados.configuracion');
+
+    Route::post(
+        '/certificados/curso/{id_curso}/configuracion',
+        [CertificadoController::class, 'actualizarConfiguracion']
+    )->name('certificados.configuracion.actualizar');
+
+});
 
 // =========================================================================
 // RUTAS DEL SISTEMA INTERNO DE POSICIONATE :D
@@ -272,6 +316,9 @@ Route::middleware(['auth', 'vigente'])->group(function () {
 
         //RUTAS CALENDARIO
         Route::post('/calendario/eventos', [DashboardController::class, 'guardarEvento'])->name('calendario.guardarEvento');
+
+        //RUTAS CERTIFICADOS
+
 
     });
 

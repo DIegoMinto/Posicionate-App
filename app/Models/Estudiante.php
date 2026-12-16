@@ -83,4 +83,16 @@ class Estudiante extends Model
             ->withPivot('id', 'estado', 'estadia', 'id_personal', 'id_planes_pago', 'id_descuento')
             ->withTimestamps();
     }
+
+    public function solicitudesCertificados()
+    {
+        return $this->hasManyThrough(
+            SolicitudCertificado::class,
+            CursoEstudiante::class,
+            'id_estudiante',
+            'id_curso_estudiante',
+            'id_estudiante',
+            'id'
+        );
+    }
 }
