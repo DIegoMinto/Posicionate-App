@@ -126,10 +126,6 @@
                         Certificado digital
                     </h3>
 
-                    <p class="text-2xl font-bold text-brand-green mt-2">
-                        GRATIS
-                    </p>
-
                     <p class="text-sm text-gray-500 mt-2">
                         Recibirás tu certificado en tu correo electrónico.
                     </p>
@@ -148,10 +144,6 @@
                     <h3 class="font-bold text-lg text-brand-green mt-3">
                         Certificado físico
                     </h3>
-
-                    <p class="text-2xl font-bold text-brand-green mt-2">
-                        {{ number_format((float) ($configuracion->precio_fisico ?? 50), 2) }} Bs
-                    </p>
 
                     <p class="text-sm text-gray-500 mt-2">
                         Recibirás tu certificado impreso.
