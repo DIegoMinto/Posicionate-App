@@ -217,10 +217,10 @@
                                     <td class="p-3 text-center">
                                         <span
                                             class="inline-block px-2 py-1 rounded font-bold
-                                                            {{ $solicitud->estado === 'aprobado' ? 'bg-green-100 text-green-700' : '' }}
-                                                            {{ $solicitud->estado === 'rechazado' ? 'bg-red-100 text-red-700' : '' }}
-                                                            {{ in_array($solicitud->estado, ['pago_pendiente', 'pago_en_revision']) ? 'bg-yellow-100 text-yellow-800' : '' }}
-                                                            {{ !in_array($solicitud->estado, ['aprobado', 'rechazado', 'pago_pendiente', 'pago_en_revision']) ? 'bg-gray-100 text-gray-700' : '' }}">
+                                                                    {{ $solicitud->estado === 'aprobado' ? 'bg-green-100 text-green-700' : '' }}
+                                                                    {{ $solicitud->estado === 'rechazado' ? 'bg-red-100 text-red-700' : '' }}
+                                                                    {{ in_array($solicitud->estado, ['pago_pendiente', 'pago_en_revision']) ? 'bg-yellow-100 text-yellow-800' : '' }}
+                                                                    {{ !in_array($solicitud->estado, ['aprobado', 'rechazado', 'pago_pendiente', 'pago_en_revision']) ? 'bg-gray-100 text-gray-700' : '' }}">
                                             {{ $estadoTexto }}
                                         </span>
                                     </td>
@@ -299,11 +299,7 @@
 
                 </div>
 
-                {{-- PAGINACIÓN --}}
-                <div class="mt-5">
-                    {{ $solicitudes->links() }}
-                </div>
-
+                <x-pagination :paginator="$registros" />
             </div>
 
         </div>

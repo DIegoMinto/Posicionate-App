@@ -15,10 +15,6 @@ use Cloudinary\Cloudinary;
 
 class CertificadoController extends Controller
 {
-    /**
-     * Panel administrativo de solicitudes de certificados.
-     */
-
     public function index($id_curso)
     {
         $usuario = auth()->user();
@@ -52,14 +48,14 @@ class CertificadoController extends Controller
             ->where('tipo_certificado', 'fisico')
             ->count();
 
-        // Listado de solicitudes con sus relaciones
         $solicitudes = (clone $consulta)
             ->with([
                 'cursoEstudiante.estudiante',
                 'comprobantes'
             ])
             ->orderByDesc('created_at')
-            ->paginate(15);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('certificados.index', compact(
             'usuario',
