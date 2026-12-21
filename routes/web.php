@@ -51,6 +51,9 @@ Route::post('/registrodocente', [DocenteController::class, 'store'])->name('doce
 //RUTAS REGISTRO ESTUDIANTE
 Route::get('/inscripcion/{id_curso}/{id_personal}', [InscripcionController::class, 'showForm'])->name('inscripcion.public');
 Route::post('/inscripcion/store', [InscripcionController::class, 'store'])->name('inscripcion.store');
+Route::get('/r/{id_curso}/{id_personal}', function ($id_curso, $id_personal) {
+    return redirect("/inscripcion/{$id_curso}/{$id_personal}");
+})->whereNumber('id_curso')->whereNumber('id_personal');
 
 // ============================================================
 // RUTAS PÚBLICAS DE SOLICITUD DE CERTIFICADOS

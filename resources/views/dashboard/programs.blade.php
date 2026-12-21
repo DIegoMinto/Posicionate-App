@@ -365,7 +365,7 @@
 
                                                         <div class="p-5 bg-white overflow-y-auto max-h-[70vh]">
                                                             <div x-data="{
-                                                                    url: '{{ url('/inscripcion/' . $curso->id_curso . '/' . auth()->user()->id_personal) }}',
+    url: '{{ url('/r/' . $curso->id_curso . '/' . auth()->user()->id_personal) }}',
                                                                     copied: false,
                                                                     copyToClipboard() {
                                                                         navigator.clipboard.writeText(this.url);
