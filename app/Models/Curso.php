@@ -23,7 +23,8 @@ class Curso extends Model
         'id_institucion',
         'id_sede',
         'tipo',
-        'costo_matricula'
+        'costo_matricula',
+        'tipo_formulario'
     ];
 
     public function docente(): BelongsTo

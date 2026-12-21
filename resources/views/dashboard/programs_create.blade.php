@@ -94,6 +94,28 @@
                                             Diplomado</option>
                                     </select>
                                 </div>
+                                <div>
+                                    <label class="form-label-bold text-black">
+                                        Tipo de Formulario de Inscripción
+                                    </label>
+
+                                    <select name="tipo_formulario" class="form-select-pill border-2 border-brand-gold"
+                                        required>
+
+                                        <option value="adulto" {{ old('tipo_formulario', 'adulto') == 'adulto' ? 'selected' : '' }}>
+                                            Formulario para adultos
+                                        </option>
+
+                                        <option value="infantil" {{ old('tipo_formulario') == 'infantil' ? 'selected' : '' }}>
+                                            Formulario para niños
+                                        </option>
+
+                                    </select>
+
+                                    <p class="text-xs text-gray-500 mt-2">
+                                        Define qué formulario público se mostrará al realizar la inscripción.
+                                    </p>
+                                </div>
                                 <div id="campo_matricula"
                                     class="{{ in_array(old('tipo'), ['DIPLOMADO', 'PROGRAMA']) ? '' : 'hidden' }}">
                                     <label class="form-label-bold text-black">Costo de Matrícula (Bs)</label>

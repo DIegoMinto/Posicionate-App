@@ -42,6 +42,8 @@ class InscripcionController extends Controller
         $grados = GradoAcademico::all();
         $instituciones = InstitucionEgreso::all();
 
+        $tipoFormulario = $curso->tipo_formulario ?? 'adulto';
+
         return view('public.inscripcion', compact(
             'curso',
             'asesor',
@@ -49,35 +51,58 @@ class InscripcionController extends Controller
             'ciudades',
             'profesiones',
             'grados',
-            'instituciones'
+            'instituciones',
+            'tipoFormulario'
         ));
     }
 
+
     public function store(Request $request)
     {
+        // Identificar el curso para determinar qué formulario utilizar.
+        $curso = Curso::findOrFail($request->input('id_curso'));
 
-        $validated = $request->validate([
-            'ci' => 'required|string|unique:estudiante,ci',
+        // Reglas comunes para ambos formularios.
+        $reglas = [
+            'ci' => 'required|string|max:20|unique:estudiante,ci',
             'nombre' => 'required|string|max:100',
             'apellido_p' => 'required|string|max:100',
             'apellido_m' => 'nullable|string|max:100',
             'fecha_nacimiento' => 'required|date',
-            'extension_ci' => 'required|string',
+            'extension_ci' => 'required|string|max:10',
             'ciudad_residencia' => 'required|string|max:150',
-            'domicilio' => 'nullable|string|max:255',
-            'estado_civil' => 'required|in:soltero,casado,divorciado,viudo,union_libre',
-            'genero' => 'nullable|in:M,F',
-
-            'id_profesion' => 'required|integer',
-            'id_grado_academico' => 'required|integer',
-            'id_institucion_egreso' => 'required|integer',
-
-            'telefono_movil' => 'nullable|string|max:30',
-            'correo_electronico' => 'required|email|unique:estudiante,correo_electronico',
-
             'id_curso' => 'required|integer',
             'id_personal' => 'required|integer',
-        ], [
+        ];
+
+        if ($curso->tipo_formulario === 'infantil') {
+
+            // Campos específicos del formulario infantil.
+            $reglas = array_merge($reglas, [
+                'nombre_responsable' => 'required|string|max:150',
+                'parentesco_responsable' => 'required|in:padre,madre,tutor',
+                'telefono_responsable' => 'required|string|max:30',
+                'correo_responsable' => 'required|email|max:150',
+            ]);
+
+        } else {
+
+            // Mantener las reglas actuales del formulario para adultos.
+            $reglas = array_merge($reglas, [
+                'domicilio' => 'nullable|string|max:255',
+                'estado_civil' => 'required|in:soltero,casado,divorciado,viudo,union_libre',
+                'genero' => 'nullable|in:M,F',
+
+                'id_profesion' => 'required|integer',
+                'id_grado_academico' => 'required|integer',
+                'id_institucion_egreso' => 'required|integer',
+
+                'telefono_movil' => 'nullable|string|max:30',
+                'correo_electronico' => 'required|email|unique:estudiante,correo_electronico',
+            ]);
+        }
+
+        $validated = $request->validate($reglas, [
             'required' => 'El campo :attribute es obligatorio.',
             'string' => 'El campo :attribute debe contener texto válido.',
             'integer' => 'Selecciona una opción válida para :attribute.',
@@ -85,10 +110,8 @@ class InscripcionController extends Controller
             'email' => 'Ingresa una dirección de correo electrónico válida.',
             'max.string' => 'El campo :attribute no debe superar los :max caracteres.',
             'in' => 'La opción seleccionada para :attribute no es válida.',
-
             'ci.unique' => 'Este carnet de identidad ya está registrado. Verifica el número ingresado.',
             'correo_electronico.unique' => 'Este correo electrónico ya está registrado. Intenta con otro correo.',
-
         ], [
             'ci' => 'el carnet de identidad',
             'nombre' => 'el nombre',
@@ -96,8 +119,7 @@ class InscripcionController extends Controller
             'apellido_m' => 'el segundo apellido',
             'fecha_nacimiento' => 'la fecha de nacimiento',
             'extension_ci' => 'la extensión del carnet',
-            'ciudad_residencia' => 'el lugar de nacimiento',
-            'domicilio' => 'el domicilio actual',
+            'ciudad_residencia' => 'la ciudad de residencia',
             'estado_civil' => 'el estado civil',
             'genero' => 'el género',
             'id_profesion' => 'la profesión',
@@ -105,12 +127,60 @@ class InscripcionController extends Controller
             'id_institucion_egreso' => 'la institución de egreso',
             'telefono_movil' => 'el teléfono móvil',
             'correo_electronico' => 'el correo electrónico',
+            'nombre_responsable' => 'el nombre del responsable',
+            'parentesco_responsable' => 'el parentesco del responsable',
+            'telefono_responsable' => 'el teléfono del responsable',
+            'correo_responsable' => 'el correo del responsable',
         ]);
 
-        $estudiante = DB::transaction(function () use ($request, $validated) {
-            $estudiante = Estudiante::create($request->all());
+        $esInfantil = $curso->tipo_formulario === 'infantil';
 
-            DB::table('curso_estudiante')->insert([
+        $estudiante = DB::transaction(function () use ($validated, $esInfantil) {
+
+            // Preparar los datos personales del estudiante.
+            $datosEstudiante = [
+                'ci' => $validated['ci'],
+                'extension_ci' => $validated['extension_ci'],
+                'nombre' => $validated['nombre'],
+                'apellido_p' => $validated['apellido_p'],
+                'apellido_m' => $validated['apellido_m'] ?? null,
+                'fecha_nacimiento' => $validated['fecha_nacimiento'],
+                'ciudad_residencia' => $validated['ciudad_residencia'],
+            ];
+
+            if ($esInfantil) {
+
+                // No se solicita género ni datos académicos al niño.
+                $datosEstudiante = array_merge($datosEstudiante, [
+                    'correo_electronico' => null,
+                    'genero' => null,
+                    'estado_civil' => null,
+                    'id_profesion' => null,
+                    'id_grado_academico' => null,
+                    'id_institucion_egreso' => null,
+                    'domicilio' => null,
+                    'telefono_movil' => null,
+                ]);
+
+            } else {
+
+                // Datos adicionales del formulario para adultos.
+                $datosEstudiante = array_merge($datosEstudiante, [
+                    'domicilio' => $validated['domicilio'] ?? null,
+                    'estado_civil' => $validated['estado_civil'],
+                    'genero' => $validated['genero'] ?? null,
+                    'id_profesion' => $validated['id_profesion'],
+                    'id_grado_academico' => $validated['id_grado_academico'],
+                    'id_institucion_egreso' => $validated['id_institucion_egreso'],
+                    'telefono_movil' => $validated['telefono_movil'] ?? null,
+                    'correo_electronico' => $validated['correo_electronico'],
+                ]);
+            }
+
+            $estudiante = Estudiante::create($datosEstudiante);
+
+            // Registrar la inscripción y los datos del responsable si corresponde.
+            $datosInscripcion = [
                 'id_curso' => $validated['id_curso'],
                 'id_estudiante' => $estudiante->id_estudiante,
                 'id_personal' => $validated['id_personal'],
@@ -118,7 +188,18 @@ class InscripcionController extends Controller
                 'estadia' => 'pendiente',
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ];
+
+            if ($esInfantil) {
+                $datosInscripcion = array_merge($datosInscripcion, [
+                    'nombre_responsable' => $validated['nombre_responsable'],
+                    'parentesco_responsable' => $validated['parentesco_responsable'],
+                    'telefono_responsable' => $validated['telefono_responsable'],
+                    'correo_responsable' => $validated['correo_responsable'],
+                ]);
+            }
+
+            DB::table('curso_estudiante')->insert($datosInscripcion);
 
             return $estudiante;
         });
@@ -135,26 +216,57 @@ class InscripcionController extends Controller
     {
         try {
             $curso = \App\Models\Curso::find($validated['id_curso']);
-            $asesor = \App\Models\Personal::with('persona')->find($validated['id_personal']);
+
+            $asesor = \App\Models\Personal::with('persona')
+                ->find($validated['id_personal']);
+
             $asesorPersona = $asesor->persona ?? null;
 
-            \Illuminate\Support\Facades\Http::timeout(5)->post(config('services.google_sheets.webhook_url'), [
-                'ci' => $estudiante->ci,
-                'nombre' => $estudiante->nombre,
-                'apellido_p' => $estudiante->apellido_p,
-                'apellido_m' => $estudiante->apellido_m ?? '',
-                'correo_electronico' => $estudiante->correo_electronico,
-                'telefono_movil' => $estudiante->telefono_movil ?? '',
-                'curso' => $curso->nombre ?? '',
-                'estadia' => $validated['estadia'] ?? 'activo',
-                'asesor' => $asesorPersona
-                    ? trim("{$asesorPersona->nombre} {$asesorPersona->apellido_p}")
-                    : '',
-            ]);
+            // Obtener los datos de la inscripción.
+            $inscripcion = DB::table('curso_estudiante')
+                ->where('id_curso', $validated['id_curso'])
+                ->where('id_estudiante', $estudiante->id_estudiante)
+                ->first();
+
+            $esInfantil = $curso && $curso->tipo_formulario === 'infantil';
+
+            \Illuminate\Support\Facades\Http::timeout(5)->post(
+                config('services.google_sheets.webhook_url'),
+                [
+                    'tipo_formulario' => $esInfantil ? 'infantil' : 'adulto',
+
+                    // Datos del estudiante.
+                    'ci' => $estudiante->ci,
+                    'nombre' => $estudiante->nombre,
+                    'apellido_p' => $estudiante->apellido_p,
+                    'apellido_m' => $estudiante->apellido_m ?? '',
+
+                    'correo_electronico' => $estudiante->correo_electronico ?? '',
+                    'telefono_movil' => $estudiante->telefono_movil ?? '',
+
+                    // Datos del responsable (solo inscripción infantil).
+                    'nombre_responsable' => $inscripcion->nombre_responsable ?? '',
+                    'parentesco_responsable' => $inscripcion->parentesco_responsable ?? '',
+                    'telefono_responsable' => $inscripcion->telefono_responsable ?? '',
+                    'correo_responsable' => $inscripcion->correo_responsable ?? '',
+
+                    // Datos generales.
+                    'curso' => $curso->nombre ?? '',
+                    'estadia' => $validated['estadia'] ?? 'activo',
+
+                    'asesor' => $asesorPersona
+                        ? trim("{$asesorPersona->nombre} {$asesorPersona->apellido_p}")
+                        : '',
+                ]
+            );
+
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('No se pudo enviar inscripción a Google Sheets: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::warning(
+                'No se pudo enviar inscripción a Google Sheets: ' . $e->getMessage()
+            );
         }
     }
+
 
     public function cambiarFechaPago(Request $request, $id)
     {

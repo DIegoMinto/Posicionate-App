@@ -80,7 +80,18 @@ class Estudiante extends Model
             'id_estudiante',
             'id_curso'
         )
-            ->withPivot('id', 'estado', 'estadia', 'id_personal', 'id_planes_pago', 'id_descuento')
+            ->withPivot(
+                'id',
+                'estado',
+                'estadia',
+                'id_personal',
+                'id_planes_pago',
+                'id_descuento',
+                'nombre_responsable',
+                'parentesco_responsable',
+                'telefono_responsable',
+                'correo_responsable'
+            )
             ->withTimestamps();
     }
 

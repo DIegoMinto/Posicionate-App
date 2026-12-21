@@ -190,11 +190,242 @@
                     @csrf
 
                     <input type="hidden" name="id_curso" value="{{ $curso->id_curso }}">
-                    <input type="hidden" name="id_personal" value="{{ $asesor->id_personal }}">
+<input type="hidden" name="id_personal" value="{{ $asesor->id_personal }}">
 
-                    <div class="form-section-card">
+@if ($curso->tipo_formulario === 'infantil')
 
-                        <div class="mb-7">
+    
+<div class="form-section-card">
+
+    <div class="mb-7">
+        <p class="text-brand-gold uppercase tracking-[0.25em] text-xs font-bold mb-2">
+            Sección 1
+        </p>
+
+        <h3 class="text-2xl font-bold text-brand-green">
+            Datos del Niño o Niña
+        </h3>
+
+        <p class="text-sm text-gray-500 mt-2">
+            Completa los datos personales del participante.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <div>
+            <label for="nombre" class="form-label-bold-2">
+                Nombre <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="nombre" name="nombre"
+                value="{{ old('nombre') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="100" required>
+            @error('nombre')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="apellido_p" class="form-label-bold-2">
+                Primer Apellido <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="apellido_p" name="apellido_p"
+                value="{{ old('apellido_p') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="100" required>
+            @error('apellido_p')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="apellido_m" class="form-label-bold-2">
+                Segundo Apellido
+            </label>
+            <input type="text" id="apellido_m" name="apellido_m"
+                value="{{ old('apellido_m') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="100">
+            @error('apellido_m')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+
+        <div>
+            <label for="fecha_nacimiento" class="form-label-bold-2">
+                Fecha de Nacimiento <span class="text-red-500">*</span>
+            </label>
+            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento"
+                value="{{ old('fecha_nacimiento') }}"
+                class="form-input-pill-2 w-full" required>
+            @error('fecha_nacimiento')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="ci" class="form-label-bold-2">
+                Carnet de Identidad <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="ci" name="ci"
+                value="{{ old('ci') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="20" required>
+            @error('ci')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="extension_ci" class="form-label-bold-2">
+                Extensión <span class="text-red-500">*</span>
+            </label>
+            <select id="extension_ci" name="extension_ci"
+                class="form-select-pill-2 w-full" required>
+                <option value="">Seleccione</option>
+                @foreach (['LP', 'SC', 'CB', 'CH', 'OR', 'PT', 'TJ', 'BE', 'PD'] as $extension)
+                    <option value="{{ $extension }}"
+                        {{ old('extension_ci') === $extension ? 'selected' : '' }}>
+                        {{ $extension }}
+                    </option>
+                @endforeach
+            </select>
+            @error('extension_ci')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+    </div>
+
+    <div class="mt-5">
+        <label for="ciudad_residencia" class="form-label-bold-2">
+            Ciudad de Residencia <span class="text-red-500">*</span>
+        </label>
+        <input type="text" id="ciudad_residencia" name="ciudad_residencia"
+            value="{{ old('ciudad_residencia') }}"
+            class="form-input-pill-2 w-full"
+            maxlength="150" required>
+        @error('ciudad_residencia')
+            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+</div>
+
+<div class="form-section-card">
+
+    <div class="mb-7">
+        <p class="text-brand-gold uppercase tracking-[0.25em] text-xs font-bold mb-2">
+            Sección 2
+        </p>
+
+        <h3 class="text-2xl font-bold text-brand-green">
+            Datos del Padre, Madre o Tutor
+        </h3>
+
+        <p class="text-sm text-gray-500 mt-2">
+            Registra los datos de la persona responsable del niño o niña.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <div>
+            <label for="nombre_responsable" class="form-label-bold-2">
+                Nombre Completo <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="nombre_responsable"
+                name="nombre_responsable"
+                value="{{ old('nombre_responsable') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="150" required>
+            @error('nombre_responsable')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="parentesco_responsable" class="form-label-bold-2">
+                Parentesco <span class="text-red-500">*</span>
+            </label>
+            <select id="parentesco_responsable"
+                name="parentesco_responsable"
+                class="form-select-pill-2 w-full" required>
+                <option value="">Seleccione</option>
+                <option value="padre" {{ old('parentesco_responsable') === 'padre' ? 'selected' : '' }}>
+                    Padre
+                </option>
+                <option value="madre" {{ old('parentesco_responsable') === 'madre' ? 'selected' : '' }}>
+                    Madre
+                </option>
+                <option value="tutor" {{ old('parentesco_responsable') === 'tutor' ? 'selected' : '' }}>
+                    Tutor
+                </option>
+            </select>
+            @error('parentesco_responsable')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="telefono_responsable" class="form-label-bold-2">
+                Teléfono <span class="text-red-500">*</span>
+            </label>
+            <input type="tel" id="telefono_responsable"
+                name="telefono_responsable"
+                value="{{ old('telefono_responsable') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="30" required>
+            @error('telefono_responsable')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="correo_responsable" class="form-label-bold-2">
+                Correo Electrónico <span class="text-red-500">*</span>
+            </label>
+            <input type="email" id="correo_responsable"
+                name="correo_responsable"
+                value="{{ old('correo_responsable') }}"
+                class="form-input-pill-2 w-full"
+                maxlength="150" required>
+            @error('correo_responsable')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+    </div>
+
+</div>
+
+<div class="flex flex-col items-center pt-4 pb-14">
+
+    <p class="text-sm text-gray-500 text-center mb-5">
+        Los campos marcados con
+        <span class="text-red-500 font-bold">*</span>
+        son obligatorios. Verifica los datos antes de finalizar.
+    </p>
+
+    <button type="submit" id="btn-inscripcion"
+        class="btn-gold w-auto min-w-[220px] md:min-w-0 text-xs md:text-sm px-5 md:px-8 py-3 md:py-4">
+        Finalizar Inscripción
+    </button>
+
+</div>
+
+
+@else
+    {{-- FORMULARIO ACTUAL PARA ADULTOS --}}
+
+    <div class="form-section-card">
+
+        <div class="mb-7">
                             <p class="text-brand-gold uppercase tracking-[0.25em] text-xs font-bold mb-2">
                                 Sección 1
                             </p>
@@ -702,7 +933,7 @@
                         </button>
 
                     </div>
-
+@endif
                 </form>
 
             </div>
@@ -722,134 +953,148 @@
             document.getElementById('slider').style.transform = 'translateX(0)';
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
+        
+document.addEventListener('DOMContentLoaded', async () => {
 
-            const paisSelect = document.getElementById('select-pais');
-            const deptoSelect = document.getElementById('select-departamento');
+    const paisSelect = document.getElementById('select-pais');
+    const deptoSelect = document.getElementById('select-departamento');
 
-            const codigoManual = document.getElementById('select-codigo-manual');
-            const numeroMovilInput = document.getElementById('input-numero-movil');
-            const telefonoHidden = document.getElementById('telefono_movil_hidden');
+    const codigoManual = document.getElementById('select-codigo-manual');
+    const numeroMovilInput = document.getElementById('input-numero-movil');
+    const telefonoHidden = document.getElementById('telefono_movil_hidden');
 
-            function actualizarTelefonoCompleto() {
-                const codigo = codigoManual.value;
-                const numero = numeroMovilInput.value.trim();
+    // Funcionalidad de teléfono para adultos.
+    if (codigoManual && numeroMovilInput && telefonoHidden) {
 
-                telefonoHidden.value = numero ? `${codigo} ${numero}` : '';
+        function actualizarTelefonoCompleto() {
+            const codigo = codigoManual.value;
+            const numero = numeroMovilInput.value.trim();
+
+            telefonoHidden.value = numero ? `${codigo} ${numero}` : '';
+        }
+
+        codigoManual.addEventListener('change', actualizarTelefonoCompleto);
+        numeroMovilInput.addEventListener('input', actualizarTelefonoCompleto);
+
+        const telefonoAnterior = @json(old('telefono_movil', ''));
+
+        if (telefonoAnterior) {
+            const codigoEncontrado = Array.from(codigoManual.options)
+                .find(option => telefonoAnterior.startsWith(option.value));
+
+            if (codigoEncontrado) {
+                codigoManual.value = codigoEncontrado.value;
+            }
+        }
+
+        actualizarTelefonoCompleto();
+    }
+
+    // Funcionalidad de país y departamento para adultos.
+    if (paisSelect && deptoSelect) {
+
+        async function cargarDepartamentos(paisId, departamentoSeleccionado = '') {
+
+            if (!paisId) {
+                deptoSelect.innerHTML = '<option value="">Seleccione un país primero</option>';
+                return;
             }
 
-            codigoManual.addEventListener('change', actualizarTelefonoCompleto);
-            numeroMovilInput.addEventListener('input', actualizarTelefonoCompleto);
+            deptoSelect.innerHTML = '<option value="">Cargando departamentos...</option>';
+            deptoSelect.disabled = true;
 
-            const telefonoAnterior = @json(old('telefono_movil', ''));
+            try {
+                const response = await fetch(
+                    `/api/paises/${encodeURIComponent(paisId)}/departamentos`
+                );
 
-            if (telefonoAnterior) {
-                const codigoEncontrado = Array.from(codigoManual.options)
-                    .find(option => telefonoAnterior.startsWith(option.value));
-
-                if (codigoEncontrado) {
-                    codigoManual.value = codigoEncontrado.value;
-                }
-            }
-
-            actualizarTelefonoCompleto();
-
-            async function cargarDepartamentos(paisId, departamentoSeleccionado = '') {
-
-                if (!paisId) {
-                    deptoSelect.innerHTML = '<option value="">Seleccione un país primero</option>';
-                    return;
+                if (!response.ok) {
+                    throw new Error('No se pudieron obtener los departamentos.');
                 }
 
-                deptoSelect.innerHTML = '<option value="">Cargando departamentos...</option>';
-                deptoSelect.disabled = true;
+                const departamentos = await response.json();
 
-                try {
-                    const response = await fetch(`/api/paises/${encodeURIComponent(paisId)}/departamentos`);
+                deptoSelect.innerHTML = '<option value="">Seleccione Departamento</option>';
 
-                    if (!response.ok) {
-                        throw new Error('No se pudieron obtener los departamentos.');
+                departamentos.forEach(departamento => {
+                    const option = document.createElement('option');
+
+                    option.value = departamento.id_departamento;
+                    option.textContent = departamento.nombre;
+
+                    if (String(departamentoSeleccionado) === String(departamento.id_departamento)) {
+                        option.selected = true;
                     }
 
-                    const departamentos = await response.json();
+                    deptoSelect.appendChild(option);
+                });
 
-                    deptoSelect.innerHTML = '<option value="">Seleccione Departamento</option>';
-
-                    departamentos.forEach(departamento => {
-                        const option = document.createElement('option');
-
-                        option.value = departamento.id_departamento;
-                        option.textContent = departamento.nombre;
-
-                        if (String(departamentoSeleccionado) === String(departamento.id_departamento)) {
-                            option.selected = true;
-                        }
-
-                        deptoSelect.appendChild(option);
-                    });
-
-                } catch (error) {
-                    console.error(error);
-                    deptoSelect.innerHTML = '<option value="">No se pudieron cargar los departamentos</option>';
-                } finally {
-                    deptoSelect.disabled = false;
-                }
+            } catch (error) {
+                console.error(error);
+                deptoSelect.innerHTML = '<option value="">No se pudieron cargar los departamentos</option>';
+            } finally {
+                deptoSelect.disabled = false;
             }
+        }
 
-            paisSelect.addEventListener('change', async () => {
-                await cargarDepartamentos(paisSelect.value);
-            });
+        paisSelect.addEventListener('change', async () => {
+            await cargarDepartamentos(paisSelect.value);
+        });
 
-            const paisAnterior = @json(old('id_pais', ''));
-            const departamentoAnterior = deptoSelect.dataset.old || '';
+        const paisAnterior = @json(old('id_pais', ''));
+        const departamentoAnterior = deptoSelect.dataset.old || '';
 
-            if (paisAnterior) {
-                await cargarDepartamentos(paisAnterior, departamentoAnterior);
-            }
+        if (paisAnterior) {
+            await cargarDepartamentos(paisAnterior, departamentoAnterior);
+        }
+    }
 
-            $('#select-profesion').select2({
-                placeholder: 'Seleccione Profesión',
-                allowClear: true,
-                width: '100%'
-            });
+    // Select2 únicamente para los campos que existan.
+    if (window.jQuery && $.fn.select2) {
 
-            $('#select-grado').select2({
-                placeholder: 'Seleccione Grado',
-                allowClear: true,
-                width: '100%'
-            });
+        ['#select-profesion', '#select-grado', '#select-institucion'].forEach(selector => {
 
-            $('#select-institucion').select2({
-                placeholder: 'Seleccione Institución',
-                allowClear: true,
-                width: '100%'
-            });
-
-            const tieneErrores = @json($errors->any());
-            const registroExitoso = @json(session()->has('success'));
-
-            if (tieneErrores || registroExitoso) {
-                abrirFormulario();
-            }
-
-            if (tieneErrores) {
-                requestAnimationFrame(() => {
-                    document.getElementById('error-summary')?.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+            if ($(selector).length) {
+                $(selector).select2({
+                    placeholder: 'Seleccione una opción',
+                    allowClear: true,
+                    width: '100%'
                 });
             }
 
-            document.getElementById('form-inscripcion').addEventListener('submit', () => {
-                const boton = document.getElementById('btn-inscripcion');
-
-                boton.disabled = true;
-                boton.textContent = 'Procesando inscripción...';
-                boton.classList.add('opacity-70', 'cursor-not-allowed');
-            });
-
         });
+    }
+
+    const tieneErrores = @json($errors->any());
+    const registroExitoso = @json(session()->has('success'));
+
+    if (tieneErrores || registroExitoso) {
+        abrirFormulario();
+    }
+
+    if (tieneErrores) {
+        requestAnimationFrame(() => {
+            document.getElementById('error-summary')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+    }
+
+    const formulario = document.getElementById('form-inscripcion');
+
+    formulario?.addEventListener('submit', () => {
+        const boton = document.getElementById('btn-inscripcion');
+
+        if (boton) {
+            boton.disabled = true;
+            boton.textContent = 'Procesando inscripción...';
+            boton.classList.add('opacity-70', 'cursor-not-allowed');
+        }
+    });
+
+});
+
     </script>
 
 </body>

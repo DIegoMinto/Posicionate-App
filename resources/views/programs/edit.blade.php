@@ -110,6 +110,24 @@
                             <input type="date" name="fecha_fin" value="{{ $curso->fecha_fin }}"
                                 class="form-input-pill border-2 border-brand-gold w-full">
                         </div>
+                        <div>
+                            <label class="form-label-bold text-black">
+                                Tipo de Formulario de Inscripción
+                            </label>
+
+                            <select name="tipo_formulario" class="form-select-pill border-2 border-brand-gold w-full"
+                                required>
+
+                                <option value="adulto" {{ old('tipo_formulario', $curso->tipo_formulario ?? 'adulto') == 'adulto' ? 'selected' : '' }}>
+                                    Formulario para adultos
+                                </option>
+
+                                <option value="infantil" {{ old('tipo_formulario', $curso->tipo_formulario ?? 'adulto') == 'infantil' ? 'selected' : '' }}>
+                                    Formulario para niños
+                                </option>
+
+                            </select>
+                        </div>
                     </div>
                 </div>
 

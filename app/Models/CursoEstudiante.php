@@ -23,7 +23,10 @@ class CursoEstudiante extends Model
         'estadia',
         'id_planes_pago',
         'id_descuento',
-        'id_personal'
+        'nombre_responsable',
+        'parentesco_responsable',
+        'telefono_responsable',
+        'correo_responsable',
     ];
 
 

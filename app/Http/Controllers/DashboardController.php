@@ -589,7 +589,9 @@ class DashboardController extends Controller
             'tipo' => 'required|in:CURSO,PROGRAMA,DIPLOMADO',
             'costo_matricula' => 'required_if:tipo,DIPLOMADO,PROGRAMA|numeric|min:0',
             'docentes_adicionales' => 'nullable|array',
-            'docentes_adicionales.*' => 'exists:docente,id_docente'
+            'docentes_adicionales.*' => 'exists:docente,id_docente',
+
+            'tipo_formulario' => 'required|in:adulto,infantil'
         ]);
 
         $data = $request->all();
@@ -697,6 +699,7 @@ class DashboardController extends Controller
             'modulos.*.nombre' => 'nullable|string|max:255',
             'modulos.*.fecha_inicio' => 'nullable|date',
             'modulos.*.fecha_fin' => 'nullable|date',
+            'tipo_formulario' => 'required|in:adulto,infantil',
         ]);
 
         $dataCurso = $request->only([
@@ -708,6 +711,7 @@ class DashboardController extends Controller
             'id_docente',
             'id_institucion',
             'id_sede',
+            'tipo_formulario',
         ]);
 
         if ($request->hasFile('imagen_formulario')) {
