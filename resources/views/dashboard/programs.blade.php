@@ -365,7 +365,7 @@
 
                                                         <div class="p-5 bg-white overflow-y-auto max-h-[70vh]">
                                                             <div x-data="{
-    url: '{{ url('/r/' . $curso->id_curso . '/' . auth()->user()->id_personal) }}',
+    url: 'https://registro.posicionate.org/r/{{ $curso->id_curso }}/{{ auth()->user()->id_personal }}',
                                                                     copied: false,
                                                                     copyToClipboard() {
                                                                         navigator.clipboard.writeText(this.url);
