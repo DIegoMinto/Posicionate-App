@@ -442,12 +442,25 @@ class InscripcionController extends Controller
             return back()->with('error', 'La estadía de un estudiante pre inscrito no se puede modificar manualmente.');
         }
 
-        DB::table('curso_estudiante')
-            ->where('id_estudiante', $id_estudiante)
-            ->where('id_curso', $request->id_curso)
-            ->update(['estadia' => $request->estadia]);
+        DB::transaction(function () use ($inscripcion, $request) {
 
-        return back()->with('success', 'Estadía actualizada correctamente.');
+            DB::table('curso_estudiante')
+                ->where('id', $inscripcion->id)
+                ->update([
+                    'estadia' => $request->estadia
+                ]);
+
+            if (in_array($request->estadia, ['retirado', 'abandono'])) {
+
+                PagoEstudiante::where('id_curso_estudiante', $inscripcion->id)
+                    ->where('estado', '!=', 'pagado')
+                    ->update([
+                        'monto_pagar' => 0
+                    ]);
+            }
+        });
+
+        return back()->with('success', 'Estadía actualizada y saldo pendiente liquidado correctamente.');
     }
 
     public function exportPdf(Request $request, $id)
@@ -1225,8 +1238,14 @@ class InscripcionController extends Controller
                 return collect([$raiz])->merge($divisiones);
             })
             ->values();
-
-        $pdf = Pdf::loadView('pagos.pdf-plan-pagos', compact('curso', 'estudiante', 'inscripcion', 'pagos'));
+        $liquidado = in_array($inscripcion->estadia, ['retirado', 'abandono']);
+        $pdf = Pdf::loadView('pagos.pdf-plan-pagos', compact(
+            'curso',
+            'estudiante',
+            'inscripcion',
+            'pagos',
+            'liquidado'
+        ));
         $pdf->setPaper('letter', 'portrait');
 
         return $pdf->stream('plan-pagos-' . $estudiante->ci . '.pdf');

@@ -171,12 +171,20 @@
             <p><strong>Teléfono:</strong> {{ $estudiante->telefono_movil ?? '-' }}</p>
 
             @php
+                $liquidado = in_array($inscripcion->estadia, ['retirado', 'abandono']);
+
                 $total = $pagos->whereNull('id_pago_original')->sum('monto_pagar');
                 $pagado = $pagos->sum('monto_pagado');
-                $pendiente = $total - $pagado;
+                $pendiente = $liquidado ? 0 : max(0, $total - $pagado);
             @endphp
 
-            <p><strong>Saldo Total Adeudado:</strong> {{ number_format($total, 2) }} Bs</p>
+            <p>
+                <strong>Saldo Total Adeudado:</strong>
+                {{ number_format($pendiente, 2) }} Bs
+                @if($liquidado)
+                    <span style="color:#24527a; font-weight:bold;">(LIQUIDADO)</span>
+                @endif
+            </p>
             <p><strong>Modalidad de Pago:</strong> {{ $inscripcion->plan->nombre ?? '-' }}</p>
         </div>
 
@@ -201,8 +209,13 @@
             <tbody>
                 @forelse($pagos as $index => $pago)
                     @php
-                        $saldoFila = $pago->monto_pagar - $pago->monto_pagado;
+                        $saldoFila = max(0, $pago->monto_pagar - $pago->monto_pagado);
+
                         $estaCompleto = $pago->estado === 'pagado';
+
+                        if ($liquidado) {
+                            $saldoFila = 0;
+                        }
                     @endphp
                     <tr>
                         @php $n = 0; @endphp
@@ -220,7 +233,17 @@
                         <td>{{ number_format($pago->monto_pagar, 2) }}</td>
                         <td>{{ $pago->monto_pagado > 0 ? number_format($pago->monto_pagado, 2) : '-' }}</td>
                         <td>{{ $saldoFila > 0 ? number_format($saldoFila, 2) : '-' }}</td>
-                        <td>{{ $estaCompleto ? 'Completo' : 'Incompleto' }}</td>
+                        <td>
+                            @if($estaCompleto)
+                                <span class="badge badge-completo">Pagado</span>
+                            @elseif($liquidado)
+                                <span class="badge" style="background-color:#dce8f5; color:#24527a;">
+                                    Liquidado
+                                </span>
+                            @else
+                                <span class="badge badge-incompleto">Incompleto</span>
+                            @endif
+                        </td>
                         <td>
                             @if($estaCompleto && $pago->numero_recibo)
                                 {{ $pago->numero_recibo }}
