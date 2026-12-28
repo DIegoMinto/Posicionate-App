@@ -74,6 +74,11 @@ Route::prefix('certificados')->name('certificados.')->group(function () {
         ->middleware('throttle:5,1')
         ->name('solicitar');
 
+    Route::get(
+        '/curso/{id_curso}/participantes/pdf',
+        [CertificadoController::class, 'participantesPdf']
+    )->name('participantes.pdf');
+
 });
 
 // ============================================================

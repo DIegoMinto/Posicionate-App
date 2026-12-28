@@ -12,6 +12,7 @@ use App\Models\ConfiguracionCertificado;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Cloudinary\Cloudinary;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CertificadoController extends Controller
 {
@@ -67,10 +68,55 @@ class CertificadoController extends Controller
         ));
     }
 
+    public function participantesPdf($id_curso)
+    {
+        $usuario = auth()->user();
 
-    /**
-     * Mostrar formulario de verificación del carnet.
-     */
+        abort_unless(
+            $usuario->hasRole('super_admin') ||
+            $usuario->hasAnyCargo([
+                'coordinador_academico',
+                'asistente_academico'
+            ]),
+            403
+        );
+
+        $curso = Curso::findOrFail($id_curso);
+
+        // Obtener TODOS los estudiantes inscritos en el curso.
+        $estudiantes = DB::table('curso_estudiante')
+            ->join(
+                'estudiante',
+                'curso_estudiante.id_estudiante',
+                '=',
+                'estudiante.id_estudiante'
+            )
+            ->where('curso_estudiante.id_curso', $id_curso)
+            ->where('curso_estudiante.estado', 'inscrito')
+            ->select([
+                'estudiante.nombre',
+                'estudiante.apellido_p',
+                'estudiante.apellido_m',
+                'estudiante.ci',
+            ])
+            ->orderByRaw('LOWER(estudiante.apellido_p) ASC')
+            ->orderByRaw('LOWER(estudiante.apellido_m) ASC')
+            ->orderByRaw('LOWER(estudiante.nombre) ASC')
+            ->get();
+
+        $pdf = Pdf::loadView('certificados.participantes-pdf', compact(
+            'curso',
+            'estudiantes'
+        ));
+
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->stream(
+            'lista_participantes_' . $curso->id_curso . '.pdf'
+        );
+    }
+
+
     public function verificar($id_curso)
     {
         $curso = Curso::findOrFail($id_curso);

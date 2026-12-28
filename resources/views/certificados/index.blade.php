@@ -36,10 +36,20 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('certificados.configuracion', $curso->id_curso) }}" class="btn-gold"
-                        title="Configurar certificados de este curso">
-                        Configuración de Certificados
-                    </a>
+                    <div class="flex flex-wrap items-center gap-3">
+
+                        <a href="{{ route('certificados.participantes.pdf', $curso->id_curso) }}" target="_blank"
+                            class="btn-gold">
+                            <i class="fas fa-file-pdf mr-2"></i>
+                            Lista de participantes PDF
+                        </a>
+
+                        <a href="{{ route('certificados.configuracion', $curso->id_curso) }}" class="btn-gold"
+                            title="Configurar certificados de este curso">
+                            Configuración de Certificados
+                        </a>
+
+                    </div>
 
                 </div>
 
@@ -217,10 +227,10 @@
                                     <td class="p-3 text-center">
                                         <span
                                             class="inline-block px-2 py-1 rounded font-bold
-                                                                        {{ $solicitud->estado === 'aprobado' ? 'bg-green-100 text-green-700' : '' }}
-                                                                        {{ $solicitud->estado === 'rechazado' ? 'bg-red-100 text-red-700' : '' }}
-                                                                        {{ in_array($solicitud->estado, ['pago_pendiente', 'pago_en_revision']) ? 'bg-yellow-100 text-yellow-800' : '' }}
-                                                                        {{ !in_array($solicitud->estado, ['aprobado', 'rechazado', 'pago_pendiente', 'pago_en_revision']) ? 'bg-gray-100 text-gray-700' : '' }}">
+                                                                                {{ $solicitud->estado === 'aprobado' ? 'bg-green-100 text-green-700' : '' }}
+                                                                                {{ $solicitud->estado === 'rechazado' ? 'bg-red-100 text-red-700' : '' }}
+                                                                                {{ in_array($solicitud->estado, ['pago_pendiente', 'pago_en_revision']) ? 'bg-yellow-100 text-yellow-800' : '' }}
+                                                                                {{ !in_array($solicitud->estado, ['aprobado', 'rechazado', 'pago_pendiente', 'pago_en_revision']) ? 'bg-gray-100 text-gray-700' : '' }}">
                                             {{ $estadoTexto }}
                                         </span>
                                     </td>
