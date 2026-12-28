@@ -854,6 +854,12 @@ class InscripcionController extends Controller
         $saldoDisponible = $raiz->monto_pagar - $totalPagadoGrupo;
 
         $inscripcion = \App\Models\CursoEstudiante::findOrFail($raiz->id_curso_estudiante);
+        if (in_array($inscripcion->estadia, ['retirado', 'abandono'])) {
+            return redirect()->route('students.facturacion', [
+                'id' => $inscripcion->id_estudiante,
+                'id_curso' => $inscripcion->id_curso,
+            ])->with('error', 'Este estudiante tiene su plan de pagos liquidado por retiro o abandono.');
+        }
         $estudiante = \App\Models\Estudiante::findOrFail($inscripcion->id_estudiante);
         $curso = \App\Models\Curso::findOrFail($inscripcion->id_curso);
 
@@ -880,7 +886,16 @@ class InscripcionController extends Controller
         $raiz = $pago->id_pago_original
             ? \App\Models\PagoEstudiante::findOrFail($pago->id_pago_original)
             : $pago;
+        $inscripcion = \App\Models\CursoEstudiante::findOrFail(
+            $raiz->id_curso_estudiante
+        );
 
+        if (in_array($inscripcion->estadia, ['retirado', 'abandono'])) {
+            return redirect()->route('students.facturacion', [
+                'id' => $inscripcion->id_estudiante,
+                'id_curso' => $inscripcion->id_curso,
+            ])->with('error', 'No se pueden registrar pagos porque el plan está liquidado por retiro o abandono.');
+        }
         $totalPagadoGrupo = $raiz->monto_pagado + $raiz->divisiones()->sum('monto_pagado');
         $saldoDisponible = $raiz->monto_pagar - $totalPagadoGrupo;
 

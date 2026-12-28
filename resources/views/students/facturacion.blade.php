@@ -29,12 +29,20 @@
                     <p><strong>Teléfono:</strong> {{ $estudiante->telefono_movil ?? '-' }}</p>
 
                     @php
+                        $liquidado = in_array($inscripcion->estadia, ['retirado', 'abandono']);
+
                         $total = $pagos->whereNull('id_pago_original')->sum('monto_pagar');
                         $pagado = $pagos->sum('monto_pagado');
-                        $pendiente = $total - $pagado;
+
+                        $pendiente = $liquidado ? 0 : max(0, $total - $pagado);
                     @endphp
 
-                    <p><strong>Saldo Total Adeudado:</strong> {{ number_format($total, 2) }} Bs</p>
+                    <p>
+                        <strong>Saldo Pendiente:</strong>
+                        <span class="{{ $liquidado ? 'text-green-700 font-bold' : '' }}">
+                            {{ number_format($pendiente, 2) }} Bs
+                        </span>
+                    </p>
                     <p><strong>Modalidad de Pago:</strong> {{ $inscripcion->plan->nombre ?? '-' }}</p>
                 </div>
                 <div class="overflow-x-auto rounded-xl border border-brand-green">
@@ -72,12 +80,18 @@
                                         $montoMovimiento = $mov->monto_pagar;
 
                                         $saldoMovimiento = $saldoAnterior - $mov->monto_pagado;
-
+                                        if ($liquidado) {
+                                            $saldoMovimiento = 0;
+                                        }
                                         if ($saldoMovimiento < 0 && abs($saldoMovimiento) < 0.01) {
                                             $saldoMovimiento = 0;
                                         }
 
                                         $saldoMovimiento = max(0, $saldoMovimiento);
+
+                                        if ($liquidado) {
+                                            $saldoMovimiento = 0;
+                                        }
 
                                         $saldoAnterior = $saldoMovimiento;
 
@@ -131,17 +145,28 @@
 
                                         <td class="py-3 px-4 text-center">
                                             @php
-                                                $claseEstado = match ($mov->estado) {
-                                                    'pagado' => 'bg-green-100 text-green-700',
-                                                    'revision' => 'bg-yellow-100 text-yellow-700',
-                                                    default => 'bg-red-100 text-red-700'
-                                                };
+                                                if ($mov->estado === 'pagado') {
 
-                                                $textoEstado = match ($mov->estado) {
-                                                    'pagado' => 'Completo',
-                                                    'revision' => 'En revisión',
-                                                    default => 'Pendiente'
-                                                };
+                                                    $claseEstado = 'bg-green-100 text-green-700';
+                                                    $textoEstado = 'Pagado';
+
+                                                } elseif ($liquidado) {
+
+                                                    $claseEstado = 'bg-blue-100 text-blue-700';
+                                                    $textoEstado = 'Liquidado';
+
+                                                } else {
+
+                                                    $claseEstado = match ($mov->estado) {
+                                                        'revision' => 'bg-yellow-100 text-yellow-700',
+                                                        default => 'bg-red-100 text-red-700'
+                                                    };
+
+                                                    $textoEstado = match ($mov->estado) {
+                                                        'revision' => 'En revisión',
+                                                        default => 'Pendiente'
+                                                    };
+                                                }
                                             @endphp
 
                                             <span
@@ -282,23 +307,23 @@
 
                                         <td class="py-3 px-4 text-center">
                                             <div class="flex items-center justify-center gap-2" x-data="{
-                                                                        openFecha{{ $mov->id_pagos_estudiante }}: false,
-                                                                        openVerify{{ $mov->id_pagos_estudiante }}: false,
-                                                                        openRecibo{{ $mov->id_pagos_estudiante }}: false,
-                                                                        reciboHtml{{ $mov->id_pagos_estudiante }}: '',
-                                                                        cargando{{ $mov->id_pagos_estudiante }}: false,
-                                                                        verRecibo{{ $mov->id_pagos_estudiante }}() {
-                                                                            this.openRecibo{{ $mov->id_pagos_estudiante }} = true;
-                                                                            if (this.reciboHtml{{ $mov->id_pagos_estudiante }}) return;
-                                                                            this.cargando{{ $mov->id_pagos_estudiante }} = true;
-                                                                            fetch('{{ route('pagos.recibo.html', $mov->id_pagos_estudiante) }}')
-                                                                                .then(r => r.text())
-                                                                                .then(html => {
-                                                                                    this.reciboHtml{{ $mov->id_pagos_estudiante }} = html;
-                                                                                    this.cargando{{ $mov->id_pagos_estudiante }} = false;
-                                                                                });
-                                                                        }
-                                                                    }">
+                                                                                                openFecha{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                openVerify{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                openRecibo{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                reciboHtml{{ $mov->id_pagos_estudiante }}: '',
+                                                                                                cargando{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                verRecibo{{ $mov->id_pagos_estudiante }}() {
+                                                                                                    this.openRecibo{{ $mov->id_pagos_estudiante }} = true;
+                                                                                                    if (this.reciboHtml{{ $mov->id_pagos_estudiante }}) return;
+                                                                                                    this.cargando{{ $mov->id_pagos_estudiante }} = true;
+                                                                                                    fetch('{{ route('pagos.recibo.html', $mov->id_pagos_estudiante) }}')
+                                                                                                        .then(r => r.text())
+                                                                                                        .then(html => {
+                                                                                                            this.reciboHtml{{ $mov->id_pagos_estudiante }} = html;
+                                                                                                            this.cargando{{ $mov->id_pagos_estudiante }} = false;
+                                                                                                        });
+                                                                                                }
+                                                                                            }">
 
                                                 @if($mov->estado === 'pagado')
                                                     <button type="button" @click="verRecibo{{ $mov->id_pagos_estudiante }}()"
