@@ -144,30 +144,37 @@
                                         </td>
 
                                         <td class="py-3 px-4 text-center">
-                                            @php
-                                                if ($mov->estado === 'pagado') {
+                                            
+@php
+    if ($mov->estado === 'pagado') {
 
-                                                    $claseEstado = 'bg-green-100 text-green-700';
-                                                    $textoEstado = 'Pagado';
+        $claseEstado = 'bg-green-100 text-green-700';
+        $textoEstado = 'Pagado';
 
-                                                } elseif ($liquidado) {
+    } elseif ($inscripcion->estadia === 'retirado') {
 
-                                                    $claseEstado = 'bg-blue-100 text-blue-700';
-                                                    $textoEstado = 'Liquidado';
+        $claseEstado = 'bg-gray-200 text-gray-700';
+        $textoEstado = 'Anulado por retiro';
 
-                                                } else {
+    } elseif ($inscripcion->estadia === 'abandono') {
 
-                                                    $claseEstado = match ($mov->estado) {
-                                                        'revision' => 'bg-yellow-100 text-yellow-700',
-                                                        default => 'bg-red-100 text-red-700'
-                                                    };
+        $claseEstado = 'bg-gray-200 text-gray-700';
+        $textoEstado = 'Anulado por abandono';
 
-                                                    $textoEstado = match ($mov->estado) {
-                                                        'revision' => 'En revisión',
-                                                        default => 'Pendiente'
-                                                    };
-                                                }
-                                            @endphp
+    } else {
+
+        $claseEstado = match ($mov->estado) {
+            'revision' => 'bg-yellow-100 text-yellow-700',
+            default => 'bg-red-100 text-red-700'
+        };
+
+        $textoEstado = match ($mov->estado) {
+            'revision' => 'En revisión',
+            default => 'Pendiente'
+        };
+    }
+@endphp
+
 
                                             <span
                                                 class="inline-block px-2 py-0.5 rounded-full text-[9px] font-black uppercase {{ $claseEstado }}">
@@ -307,23 +314,23 @@
 
                                         <td class="py-3 px-4 text-center">
                                             <div class="flex items-center justify-center gap-2" x-data="{
-                                                                                                openFecha{{ $mov->id_pagos_estudiante }}: false,
-                                                                                                openVerify{{ $mov->id_pagos_estudiante }}: false,
-                                                                                                openRecibo{{ $mov->id_pagos_estudiante }}: false,
-                                                                                                reciboHtml{{ $mov->id_pagos_estudiante }}: '',
-                                                                                                cargando{{ $mov->id_pagos_estudiante }}: false,
-                                                                                                verRecibo{{ $mov->id_pagos_estudiante }}() {
-                                                                                                    this.openRecibo{{ $mov->id_pagos_estudiante }} = true;
-                                                                                                    if (this.reciboHtml{{ $mov->id_pagos_estudiante }}) return;
-                                                                                                    this.cargando{{ $mov->id_pagos_estudiante }} = true;
-                                                                                                    fetch('{{ route('pagos.recibo.html', $mov->id_pagos_estudiante) }}')
-                                                                                                        .then(r => r.text())
-                                                                                                        .then(html => {
-                                                                                                            this.reciboHtml{{ $mov->id_pagos_estudiante }} = html;
-                                                                                                            this.cargando{{ $mov->id_pagos_estudiante }} = false;
-                                                                                                        });
-                                                                                                }
-                                                                                            }">
+                                                                                                        openFecha{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                        openVerify{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                        openRecibo{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                        reciboHtml{{ $mov->id_pagos_estudiante }}: '',
+                                                                                                        cargando{{ $mov->id_pagos_estudiante }}: false,
+                                                                                                        verRecibo{{ $mov->id_pagos_estudiante }}() {
+                                                                                                            this.openRecibo{{ $mov->id_pagos_estudiante }} = true;
+                                                                                                            if (this.reciboHtml{{ $mov->id_pagos_estudiante }}) return;
+                                                                                                            this.cargando{{ $mov->id_pagos_estudiante }} = true;
+                                                                                                            fetch('{{ route('pagos.recibo.html', $mov->id_pagos_estudiante) }}')
+                                                                                                                .then(r => r.text())
+                                                                                                                .then(html => {
+                                                                                                                    this.reciboHtml{{ $mov->id_pagos_estudiante }} = html;
+                                                                                                                    this.cargando{{ $mov->id_pagos_estudiante }} = false;
+                                                                                                                });
+                                                                                                        }
+                                                                                                    }">
 
                                                 @if($mov->estado === 'pagado')
                                                     <button type="button" @click="verRecibo{{ $mov->id_pagos_estudiante }}()"
@@ -381,7 +388,7 @@
                                                     </div>
                                                 @endif
 
-                                                @if(($usuario->hasAnyCargo(['contador', 'asistente_contable']) || $usuario->rol === 'super_admin') && $mov->monto_pagado > 0)
+                                                @if(!$liquidado && ($usuario->hasAnyCargo(['contador', 'asistente_contable']) || $usuario->rol === 'super_admin') && $mov->monto_pagado > 0)
 
                                                     <button type="button" @click="openFecha{{ $mov->id_pagos_estudiante }} = true"
                                                         title="Cambiar fecha de pago" class="cursor-pointer">
@@ -448,7 +455,10 @@
                                                     </div>
                                                 @endif
 
-                                                @if($usuario->hasAnyCargo(['asistente_contable', 'gerente_marketing']) || $usuario->rol === 'super_admin')
+@if(
+    !$liquidado &&
+    ($usuario->hasAnyCargo(['asistente_contable', 'gerente_marketing']) || $usuario->rol === 'super_admin')
+)
 
                                                     @if($mov->estado === 'revision')
                                                         <button @click="openVerify{{ $mov->id_pagos_estudiante }} = true" type="button"

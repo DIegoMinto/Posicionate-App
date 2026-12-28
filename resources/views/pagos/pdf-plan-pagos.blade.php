@@ -181,8 +181,14 @@
             <p>
                 <strong>Saldo Total Adeudado:</strong>
                 {{ number_format($pendiente, 2) }} Bs
-                @if($liquidado)
-                    <span style="color:#24527a; font-weight:bold;">(LIQUIDADO)</span>
+                @if($inscripcion->estadia === 'retirado')
+                    <span style="color:#24527a; font-weight:bold;">
+                        (ANULADO POR RETIRO)
+                    </span>
+                @elseif($inscripcion->estadia === 'abandono')
+                    <span style="color:#24527a; font-weight:bold;">
+                        (ANULADO POR ABANDONO)
+                    </span>
                 @endif
             </p>
             <p><strong>Modalidad de Pago:</strong> {{ $inscripcion->plan->nombre ?? '-' }}</p>
@@ -236,10 +242,17 @@
                         <td>
                             @if($estaCompleto)
                                 <span class="badge badge-completo">Pagado</span>
-                            @elseif($liquidado)
+
+                            @elseif($inscripcion->estadia === 'retirado')
                                 <span class="badge" style="background-color:#dce8f5; color:#24527a;">
-                                    Liquidado
+                                    Anulado por retiro
                                 </span>
+
+                            @elseif($inscripcion->estadia === 'abandono')
+                                <span class="badge" style="background-color:#dce8f5; color:#24527a;">
+                                    Anulado por abandono
+                                </span>
+
                             @else
                                 <span class="badge badge-incompleto">Incompleto</span>
                             @endif
